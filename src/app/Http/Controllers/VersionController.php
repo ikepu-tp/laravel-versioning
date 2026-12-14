@@ -4,7 +4,6 @@ namespace ikepu_tp\LaravelVersioning\app\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller as BaseController;
-use Exception;
 use ikepu_tp\LaravelVersioning\app\Services\VersionFileService;
 
 class VersionController extends BaseController
@@ -16,27 +15,13 @@ class VersionController extends BaseController
     {
         return response()->view("LaravelVersioning::version", [
             "versions" => VersionFileService::getVersions(),
-            "type" => in_array(
-                config("versioning.list_view"),
-                ["version-list", "version-with-detail"]
-            ) ? config("versioning.list_view") : "version-list",
+            "type" => VersionFileService::listView(),
         ]);
     }
 
     public function show(Request $request, $version)
     {
-        $json = null;
-        try {
-            $json = VersionFileService::getJson(base_path("versions/{$version}.json"));
-        } catch (Exception $e) {
-            $versions = VersionFileService::getVersions();
-            foreach ($versions as $ver) {
-                if ($ver["version"] === $version) {
-                    $json = $ver;
-                    break;
-                }
-            }
-        }
+        $json = VersionFileService::findVersion($version);
         if (is_null($json)) abort(404, "Not Found");
         return response()->view("LaravelVersioning::version-show", [
             "version" => $json,

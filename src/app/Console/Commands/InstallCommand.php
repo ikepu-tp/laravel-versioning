@@ -23,12 +23,12 @@ class InstallCommand extends Command
     /**
      * Execute the console command.
      */
-    public function handle()
+    public function handle(): void
     {
         $this->info("Creating files");
-        if (!file_exists(base_path(".github"))) mkdir(base_path(".github"));
-        if (!file_exists(base_path(".github/workflows"))) mkdir(base_path(".github/workflows"));
-        if (!file_exists(base_path("versions"))) mkdir(base_path("versions"));
+        foreach ([".github/workflows", "versions"] as $dir) {
+            if (!file_exists(base_path($dir))) mkdir(base_path($dir), 0755, true);
+        }
         foreach ([".github/workflows/release.yml", 'version.json'] as $val) {
             $this->copyFile(self::basePath() . "/{$val}", base_path($val));
         }
@@ -39,7 +39,7 @@ class InstallCommand extends Command
         if ($check_exists && file_exists($target))
             if (!$this->confirm("{$path} exists. Do you want to overwrite?")) return;
         copy($path, $target);
-        $this->info($path . " is copied to" . $target);
+        $this->info($path . " is copied to " . $target);
     }
 
     protected static function basePath(): string

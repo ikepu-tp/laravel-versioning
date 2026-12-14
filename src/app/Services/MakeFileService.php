@@ -6,8 +6,8 @@ use Exception;
 
 class MakeFileService extends Service
 {
-    protected $versions;
-    protected $newVersion;
+    protected ?array $versions = null;
+    protected ?array $newVersion = null;
 
     /**
      * generate version file
@@ -19,31 +19,31 @@ class MakeFileService extends Service
         if (!$this->newVersion) throw new Exception("Undefined new version");
         if (!file_exists(base_path("versions"))) mkdir(base_path("versions"));
         $versions = $this->getVersions();
-        VersionFileService::saveJson(
-            base_path($this->version_path("{$this->newVersion['version']}.json")),
-            $this->newVersion
-        );
+        $this->saveNewVersion();
         $versions[] = [
             "version" => $this->newVersion["version"],
             "path" => $this->version_path("{$this->newVersion['version']}.json"),
         ];
         VersionFileService::saveVersions($versions);
-        return;
     }
 
     public function update(): void
     {
         if (!$this->newVersion) throw new Exception("Undefined new version");
+        $this->saveNewVersion();
+    }
+
+    protected function saveNewVersion(): void
+    {
         VersionFileService::saveJson(
             base_path($this->version_path("{$this->newVersion['version']}.json")),
             $this->newVersion
         );
-        return;
     }
 
     public function getNewVersion(): array
     {
-        return $this->newVersion;
+        return $this->newVersion ?? [];
     }
 
     protected function version_path(string $path): string
@@ -51,7 +51,7 @@ class MakeFileService extends Service
         return "versions/{$path}";
     }
 
-    protected function getVersions()
+    protected function getVersions(): array
     {
         if ($this->versions) return $this->versions;
 
@@ -75,23 +75,23 @@ class MakeFileService extends Service
      * @param array<int, string>|null $security
      * @param array<int, string>|null $futurePlans
      * @param array<int, string>|null $note
-     * @return void
+     * @return array<string, mixed>
      */
     public function generateReleaseNote(
         string $version,
-        string $releaseDate = null,
-        string $createdDate = null,
-        array $authors = null,
-        array $url = null,
-        array $description = null,
-        array $newFeatures = null,
-        array $changedFeatures = null,
-        array $deletedFeatures = null,
-        array $notice = null,
-        array $security = null,
-        array $futurePlans = null,
-        array $note = null,
-    ) {
+        ?string $releaseDate = null,
+        ?string $createdDate = null,
+        ?array $authors = null,
+        ?array $url = null,
+        ?array $description = null,
+        ?array $newFeatures = null,
+        ?array $changedFeatures = null,
+        ?array $deletedFeatures = null,
+        ?array $notice = null,
+        ?array $security = null,
+        ?array $futurePlans = null,
+        ?array $note = null,
+    ): array {
         if (is_null($releaseDate)) $releaseDate = now()->format('Y/m/d');
         if (is_null($createdDate)) $createdDate = now()->format('Y/m/d');
 
@@ -121,7 +121,7 @@ class MakeFileService extends Service
      * @param string|null $prev_version
      * @return string
      */
-    public function generateVersion(string $version_type, string $prev_version = null): string
+    public function generateVersion(string $version_type, ?string $prev_version = null): string
     {
         if (!in_array($version_type, ["major", "minor", "patch"])) throw new Exception("Invalid version type");
 
@@ -135,32 +135,24 @@ class MakeFileService extends Service
             }
         }
 
-        $splited_prev_version = explode('.', preg_replace("/[^0-9\.]/", "", $prev_version));
+        $parts = array_map(
+            "intval",
+            array_pad(explode('.', preg_replace("/[^0-9\.]/", "", $prev_version)), 3, 0)
+        );
 
         switch ($version_type) {
             case 'major':
-                $splited_prev_version[0] = (int)$splited_prev_version[0] + 1;
-                $splited_prev_version[1] = 0;
-                $splited_prev_version[2] = 0;
+                $parts = [$parts[0] + 1, 0, 0];
                 break;
             case 'minor':
-                if ($splited_prev_version[1]) {
-                    $splited_prev_version[1] = (int)$splited_prev_version[1] + 1;
-                } else {
-                    $splited_prev_version[1] = 1;
-                }
-                $splited_prev_version[2] = 0;
+                $parts = [$parts[0], $parts[1] + 1, 0];
                 break;
             case 'patch':
-                if ($splited_prev_version[2]) {
-                    $splited_prev_version[2] = (int)$splited_prev_version[2] + 1;
-                } else {
-                    $splited_prev_version[2] = 1;
-                }
+                $parts[2] += 1;
                 break;
         }
 
-        $this->newVersion["version"] = implode(".", $splited_prev_version);
+        $this->newVersion["version"] = implode(".", array_slice($parts, 0, 3));
         return $this->newVersion["version"];
     }
 }
