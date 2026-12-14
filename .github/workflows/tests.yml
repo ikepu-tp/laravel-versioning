@@ -31,6 +31,10 @@ jobs:
           coverage: none
 
       - name: Install dependencies
+        env:
+          # Every Laravel 11.x release is now flagged by security advisories (EOL),
+          # but this package still supports it, so resolve it anyway in CI.
+          COMPOSER_NO_SECURITY_BLOCKING: "1"
         run: |
           composer require "laravel/framework:${{ matrix.laravel }}" "orchestra/testbench:${{ matrix.testbench }}" --dev --no-interaction --no-update
           composer update --prefer-dist --no-interaction --no-progress
