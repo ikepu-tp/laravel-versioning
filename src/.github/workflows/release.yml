@@ -1,3 +1,5 @@
+# Distributed by `php artisan versioning:install` (version.json is a list of release notes).
+# The workflow for this repository itself is .github/workflows/release.yml.
 name: versioning
 
 on:
