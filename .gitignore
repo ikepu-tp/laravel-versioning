@@ -1,5 +1,7 @@
 .DS_Store
+
+/.env
 /vendor/
-composer.lock
+/composer.lock
 .phpunit.cache/
 .phpunit.result.cache
