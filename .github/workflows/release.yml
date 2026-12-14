@@ -1,3 +1,5 @@
+# This workflow is for this repository itself (version.json is a single object).
+# The workflow distributed by `versioning:install` is src/.github/workflows/release.yml.
 name: versioning
 
 on:

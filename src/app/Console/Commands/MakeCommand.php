@@ -3,7 +3,6 @@
 namespace ikepu_tp\LaravelVersioning\app\Console\Commands;
 
 use ikepu_tp\LaravelVersioning\app\Services\MakeFileService;
-use ikepu_tp\LaravelVersioning\app\Services\VersionFileService;
 use Illuminate\Console\Command;
 
 class MakeCommand extends Command
@@ -27,11 +26,10 @@ class MakeCommand extends Command
      */
     protected $description = 'Generate release note.';
 
-    protected $versions;
     /**
      * Execute the console command.
      */
-    public function handle()
+    public function handle(): void
     {
         $makeFileService = new MakeFileService;
         $makeFileService->generateReleaseNote(
@@ -52,7 +50,6 @@ class MakeCommand extends Command
         $makeFileService->generate();
         dump($makeFileService->getNewVersion());
         $this->info("Generated release note.");
-        return;
     }
 
     protected function getVersionType(): string|null
@@ -71,14 +68,6 @@ class MakeCommand extends Command
         return $version_type;
     }
 
-    protected function getVersions()
-    {
-        if ($this->versions) return $this->versions;
-
-        $this->versions = VersionFileService::getVersions();
-        return $this->versions;
-    }
-
     protected function getReleaseDate(): string
     {
         return $this->ask("When will you release?", now()->format('Y/m/d'));
@@ -86,8 +75,7 @@ class MakeCommand extends Command
 
     protected function getAskArray(string|array $ask): array|null
     {
-        if (is_string($ask)) $answers = $this->getAskArrayByStr($ask);
-        if (is_array($ask)) $answers = $this->getAskArrayByAry($ask);
+        $answers = is_string($ask) ? $this->getAskArrayByStr($ask) : $this->getAskArrayByAry($ask);
         return count($answers) ? $answers : null;
     }
 
@@ -129,8 +117,7 @@ class MakeCommand extends Command
 
     protected function getAuthors(): array|null
     {
-        if (in_array("author", config("versioning.except"))) return null;
-        return $this->getAskArray([
+        return $this->askUnlessExcepted("author", [
             "name" => "What's author name?",
             "homepage" => "What's author homepage?",
             "email" => "What's author email?",
@@ -139,55 +126,55 @@ class MakeCommand extends Command
 
     protected function getUrl(): array|null
     {
-        if (in_array("url", config("versioning.except"))) return null;
-        return $this->getAskArray("What's links for release notes?");
+        return $this->askUnlessExcepted("url", "What's links for release notes?");
     }
 
     protected function getDescriptions(): array|null
     {
-        if (in_array("description", config("versioning.except"))) return null;
-        return $this->getAskArray("What's description of changes, etc.? ");
+        return $this->askUnlessExcepted("description", "What's description of changes, etc.? ");
     }
 
     protected function getNewFeatures(): array|null
     {
-        if (in_array("newFeatures", config("versioning.except"))) return null;
-        return $this->getAskArray("What's description of new features?");
+        return $this->askUnlessExcepted("newFeatures", "What's description of new features?");
     }
 
     protected function getChangedFeatures(): array|null
     {
-        if (in_array("changedFeatures", config("versioning.except"))) return null;
-        return $this->getAskArray("What's description of changed features?");
+        return $this->askUnlessExcepted("changedFeatures", "What's description of changed features?");
     }
 
     protected function getDeletedFeatures(): array|null
     {
-        if (in_array("deletedFeatures", config("versioning.except"))) return null;
-        return $this->getAskArray("What's description of deleted features?");
+        return $this->askUnlessExcepted("deletedFeatures", "What's description of deleted features?");
     }
 
     protected function getNotice(): array|null
     {
-        if (in_array("notice", config("versioning.except"))) return null;
-        return $this->getAskArray("What's notices and important information for users?");
+        return $this->askUnlessExcepted("notice", "What's notices and important information for users?");
     }
 
     protected function getSecurity(): array|null
     {
-        if (in_array("security", config("versioning.except"))) return null;
-        return $this->getAskArray("What's security-related information for users?");
+        return $this->askUnlessExcepted("security", "What's security-related information for users?");
     }
 
     protected function getFuture(): array|null
     {
-        if (in_array("futurePlans", config("versioning.except"))) return null;
-        return $this->getAskArray("What's future plans and changes?");
+        return $this->askUnlessExcepted("futurePlans", "What's future plans and changes?");
     }
 
     protected function getNote(): array|null
     {
-        if (in_array("note", config("versioning.except"))) return null;
-        return $this->getAskArray("What's notes?");
+        return $this->askUnlessExcepted("note", "What's notes?");
+    }
+
+    /**
+     * Ask the question unless the key is listed in `versioning.except`.
+     */
+    protected function askUnlessExcepted(string $key, string|array $ask): array|null
+    {
+        if (in_array($key, config("versioning.except", []))) return null;
+        return $this->getAskArray($ask);
     }
 }
