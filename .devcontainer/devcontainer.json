@@ -1,0 +1,26 @@
+{
+  "name": "laravel-versioning (PHP)",
+  "dockerComposeFile": ["../compose.yaml"],
+  "service": "app",
+  "workspaceFolder": "/app",
+  "remoteUser": "dev",
+  "updateRemoteUserUID": false,
+  "postCreateCommand": "composer install",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "bmewburn.vscode-intelephense-client",
+        "xdebug.php-debug",
+        "junstyle.php-cs-fixer",
+        "recca0120.vscode-phpunit",
+        "editorconfig.editorconfig",
+        "streetsidesoftware.code-spell-checker",
+        "eamodio.gitlens"
+      ],
+      "settings": {
+        "php.validate.executablePath": "/usr/local/bin/php",
+        "files.eol": "\n"
+      }
+    }
+  }
+}
