@@ -1,3 +1,20 @@
+@props([
+    'version' => [
+        'version' => null,
+        'releaseDate' => now()->format('Y-m-d'),
+        'createdDate' => now()->format('Y-m-d'),
+        'authors' => [],
+        'url' => [],
+        'description' => [],
+        'newFeatures' => [],
+        'changedFeatures' => [],
+        'deletedFeatures' => [],
+        'notice' => [],
+        'security' => [],
+        'futurePlans' => [],
+        'note' => [],
+    ],
+])
 @extends('LaravelVersioning::layout')
 @section('content')
   @php
