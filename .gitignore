@@ -3,9 +3,3 @@
 /.env
 /vendor/
 /composer.lock
-_ide_helper.php
-_ide_helper_models.php
-.phpstorm.meta.php
-.phpunit.cache/
-.phpunit.result.cache
-/.php-cs-fixer.cache
