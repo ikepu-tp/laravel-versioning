@@ -149,6 +149,7 @@ composer serve        # http://localhost:8000/version
 - 一覧: <http://localhost:8000/version>
 - Editor: <http://localhost:8000/versioning/editor> （`APP_ENV=local` は `testbench.yaml` で設定済みのため 401 になりません）
 - サンプルデータは `workbench/version.json`、editor で作成した `versions/*.json` は `workbench/versions/` に保存されます（`composer install` し直しても残ります）。
+- ポート 8000 が使用中の場合: `composer serve -- --port=8001`
 - テスト: `composer test`
 
 ### Docker / Dev Containers
