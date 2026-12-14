@@ -5,6 +5,10 @@
   "workspaceFolder": "/app",
   "remoteUser": "dev",
   "updateRemoteUserUID": false,
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": { "label": "Workbench (composer serve)", "onAutoForward": "notify" }
+  },
   "postCreateCommand": "composer install",
   "customizations": {
     "vscode": {
