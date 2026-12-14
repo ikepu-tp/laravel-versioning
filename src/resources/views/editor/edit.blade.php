@@ -1,97 +1,92 @@
-@props([
-    'version' => [
-        'version' => null,
-        'releaseDate' => now()->format('Y-m-d'),
-        'createdDate' => now()->format('Y-m-d'),
-        'authors' => [],
-        'url' => [],
-        'description' => [],
-        'newFeatures' => [],
-        'changedFeatures' => [],
-        'deletedFeatures' => [],
-        'notice' => [],
-        'security' => [],
-        'futurePlans' => [],
-        'note' => [],
-    ],
-])
 @extends('LaravelVersioning::layout')
 @section('content')
+  @php
+    $input = 'block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500';
+    $isNew = is_null($version['version']);
+  @endphp
+  <a href="{{ route('version.editor.index') }}" class="text-sm text-indigo-600 hover:underline">&larr;
+    {{ __('versioning::versioning.back') }}</a>
+  <h1 class="mb-6 mt-3 text-2xl font-bold">{{ $version['version'] ?: __('versioning::versioning.add_new') }}</h1>
   @if (session('status'))
-    <div>
+    <div role="status" class="mb-4 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
       {{ session('status') }}
     </div>
   @endif
-  <form
-    action="{{ is_null($version['version']) ? route('version.editor.store') : route('version.editor.update', ['editor' => $version['version']]) }}"
-    method="post">
+  @if ($errors->any())
+    <div role="alert" class="mb-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+      <ul class="list-disc pl-5">
+        @foreach ($errors->all() as $error)
+          <li>{{ $error }}</li>
+        @endforeach
+      </ul>
+    </div>
+  @endif
+  <form id="versioning-form"
+    action="{{ $isNew ? route('version.editor.store') : route('version.editor.update', ['editor' => $version['version']]) }}"
+    method="post" class="space-y-6 rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
     @csrf
-    <h2>{{ $version['version'] ?: '新規追加' }}</h2>
-    <a href="{{ route('version.editor.index') }}">戻る</a>
-    @if (is_null($version['version']))
+    @if ($isNew)
       @method('POST')
-      <div class="border rounded px-3 py-2 my-2">
-        <input type="radio" name="version_type" value="major" id="ver_major" class="form-check-input" checked>
-        <label class="form-check-label" for="ver_major">メジャー</label>
-        <input type="radio" name="version_type" value="minor" id="ver_minor" class="form-check-input">
-        <label class="form-check-label" for="ver_minor">マイナー</label>
-        <input type="radio" name="version_type" value="patch" id="ver_patch" class="form-check-input">
-        <label class="form-check-label" for="ver_patch">パッチ</label>
-      </div>
+      <fieldset>
+        <legend class="mb-2 text-sm font-medium text-slate-700">{{ __('versioning::versioning.version_type') }}</legend>
+        <div class="grid grid-cols-3 gap-2">
+          @foreach (['major' => 'メジャー', 'minor' => 'マイナー', 'patch' => 'パッチ'] as $type => $label)
+            <label
+              class="flex cursor-pointer items-center justify-center rounded-md border border-slate-300 px-3 py-2 text-sm has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50 has-[:checked]:text-indigo-700">
+              <input type="radio" name="version_type" value="{{ $type }}" class="sr-only"
+                @checked($type === 'major')>
+              {{ $label }}
+            </label>
+          @endforeach
+        </div>
+      </fieldset>
     @else
       @method('PUT')
     @endif
-    <div class="input-group my-2">
-      <div class="input-group-text">
-        {{ __('versioning::versioning.created at') }}:
-      </div>
-      <input type="date" name="createdDate" class="form-control" value="{{ $version['createdDate'] }}" required>
-      <div class="input-group-text">{{ __('versioning::versioning.released at') }}:
-      </div>
-      <input type="date" name="releaseDate" class="form-control" value="{{ $version['releaseDate'] }}" required>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <label class="block text-sm font-medium text-slate-700">{{ __('versioning::versioning.created at') }}
+        <input type="date" name="createdDate" class="{{ $input }} mt-1" value="{{ $version['createdDate'] }}"
+          required>
+      </label>
+      <label class="block text-sm font-medium text-slate-700">{{ __('versioning::versioning.released at') }}
+        <input type="date" name="releaseDate" class="{{ $input }} mt-1" value="{{ $version['releaseDate'] }}"
+          required>
+      </label>
     </div>
     <div>
-      <div>
-        @include('LaravelVersioning::title', ['title' => 'authors'])
-        @include('LaravelVersioning::editor.addButton', ['name' => 'authors'])
-        <ul>
-          @foreach ($version['authors'] as $key => $author)
-            <li class="mb-2">
-              <div class="input-group">
-                <label class="input-group-text">
-                  {{ __('versioning::versioning.author_name') }}：
-                </label>
-                <input type="text" name="authors[{{ $key }}][name]" class="form-control"
-                  value="{{ is_string($author) ? $author : (isset($author['name']) ? $author['name'] : '') }}">
-              </div>
-              <div class="input-group">
-                <label class="input-group-text">
-                  {{ __('versioning::versioning.homepage') }}：
-                </label>
-                <input type="url" name="authors[{{ $key }}][homepage]" class="form-control"
-                  value="{{ isset($author['homepage']) ? $author['homepage'] : '' }}">
-              </div>
-              <div class="input-group">
-                <label class="input-group-text">
-                  {{ __('versioning::versioning.email') }}：
-                </label>
-                <input type="email" name="authors[{{ $key }}][email]" class="form-control"
-                  value="{{ isset($author['email']) ? $author['email'] : '' }}">
-              </div>
-            </li>
-          @endforeach
-        </ul>
+      @include('LaravelVersioning::title', ['title' => 'authors'])
+      <div data-list="authors" class="space-y-2">
+        @foreach ($version['authors'] as $key => $author)
+          @include('LaravelVersioning::editor.author-row', ['key' => $key, 'author' => $author])
+        @endforeach
       </div>
-      <div>
-        @include('LaravelVersioning::title', ['title' => 'URL'])
+      <template data-template="authors">
+        @include('LaravelVersioning::editor.author-row', ['key' => '__INDEX__', 'author' => []])
+      </template>
+      <div class="mt-2">
+        @include('LaravelVersioning::editor.addButton', ['name' => 'authors'])
+      </div>
+    </div>
+    <div>
+      @include('LaravelVersioning::title', ['title' => 'URL'])
+      <div data-list="url" class="space-y-2">
+        @foreach ($version['url'] as $url)
+          <div data-row class="flex items-center gap-2">
+            <input type="url" name="url[]" class="{{ $input }}" value="{{ $url }}">
+            <button type="button" data-remove-row aria-label="{{ __('versioning::versioning.remove_row') }}"
+              class="rounded-md p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600">&times;</button>
+          </div>
+        @endforeach
+      </div>
+      <template data-template="url">
+        <div data-row class="flex items-center gap-2">
+          <input type="url" name="url[]" class="{{ $input }}" value="">
+          <button type="button" data-remove-row aria-label="{{ __('versioning::versioning.remove_row') }}"
+            class="rounded-md p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600">&times;</button>
+        </div>
+      </template>
+      <div class="mt-2">
         @include('LaravelVersioning::editor.addButton', ['name' => 'url'])
-        <ul>
-          @foreach ($version['url'] as $url)
-            <li>
-              <input type="url" name="url[]" class="form-control" value="{{ $url }}">
-            </li>
-          @endforeach
-        </ul>
       </div>
     </div>
     <div>
@@ -136,6 +131,35 @@
           'name' => 'note',
       ])
     </div>
-    <button type="submit" class="btn btn-primary">登録</button>
+    <div class="flex justify-end border-t border-slate-200 pt-4">
+      <button type="submit"
+        class="rounded-md bg-indigo-600 px-5 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+        {{ __('versioning::versioning.save') }}
+      </button>
+    </div>
   </form>
 @endsection
+@push('scripts')
+  <script>
+    (function() {
+      var form = document.getElementById('versioning-form');
+      if (!form) return;
+      var counter = Date.now();
+      form.addEventListener('click', function(e) {
+        var add = e.target.closest('[data-add-row]');
+        if (add) {
+          var name = add.getAttribute('data-add-row');
+          var tpl = form.querySelector('template[data-template="' + name + '"]');
+          var list = form.querySelector('[data-list="' + name + '"]');
+          var html = tpl.innerHTML.replace(/__INDEX__/g, String(counter++));
+          list.insertAdjacentHTML('beforeend', html);
+          var field = list.lastElementChild.querySelector('textarea, input');
+          if (field) field.focus();
+          return;
+        }
+        var rm = e.target.closest('[data-remove-row]');
+        if (rm) rm.closest('[data-row]').remove();
+      });
+    })();
+  </script>
+@endpush

@@ -15,9 +15,11 @@
         'note' => null,
     ],
 ])
-<div>
-  <span>{{ __('versioning::versioning.created at') }}: {{ $version['createdDate'] }}</span>
-  <span>{{ __('versioning::versioning.released at') }}: {{ $version['releaseDate'] }}</span>
+<div class="mt-4 flex flex-wrap gap-2 text-sm">
+  <span class="rounded-full bg-slate-100 px-3 py-1 text-slate-600">{{ __('versioning::versioning.created at') }}:
+    {{ $version['createdDate'] }}</span>
+  <span class="rounded-full bg-indigo-50 px-3 py-1 text-indigo-700">{{ __('versioning::versioning.released at') }}:
+    {{ $version['releaseDate'] }}</span>
 </div>
 <div>
   @php
@@ -32,7 +34,7 @@
   @if (!empty($authors))
     <div>
       @include('LaravelVersioning::title', ['title' => 'authors'])
-      <ul>
+      <ul class="list-disc space-y-1 pl-6">
         @foreach ($authors as $author)
           <li>
             @if (is_string($author))
@@ -42,12 +44,12 @@
                 {{ $author['name'] }}
               @endisset
               @isset($author['homepage'])
-                <a href="{{ $author['homepage'] }}" target="_blank" rel="noopener noreferrer" class="ms-2">
+                <a href="{{ $author['homepage'] }}" target="_blank" rel="noopener noreferrer" class="ml-2 text-indigo-600 underline hover:text-indigo-800">
                   {{ __('versioning::versioning.homepage') }}
                 </a>
               @endisset
               @isset($author['email'])
-                <a href="mailto:{{ $author['email'] }}" target="_blank" rel="noopener noreferrer" class="ms-2">
+                <a href="mailto:{{ $author['email'] }}" target="_blank" rel="noopener noreferrer" class="ml-2 text-indigo-600 underline hover:text-indigo-800">
                   {{ __('versioning::versioning.email') }}
                 </a>
               @endisset
@@ -60,10 +62,11 @@
   @if (is_array($version['url']))
     <div>
       @include('LaravelVersioning::title', ['title' => 'URL'])
-      <ul>
+      <ul class="list-disc space-y-1 pl-6">
         @foreach ($version['url'] as $url)
           <li>
-            <a href="{{ $url }}" target="_blank">{{ $url }}</a>
+            <a href="{{ $url }}" target="_blank" rel="noopener noreferrer"
+              class="break-all text-indigo-600 underline hover:text-indigo-800">{{ $url }}</a>
           </li>
         @endforeach
       </ul>
