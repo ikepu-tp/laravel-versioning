@@ -1,0 +1,52 @@
+<?php
+
+namespace ikepu_tp\LaravelVersioning\Tests\Feature;
+
+use ikepu_tp\LaravelVersioning\Tests\TestCase;
+
+class VersionPageTest extends TestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seedVersions([
+            $this->note("1.0.0", ["description" => ["first release"]]),
+            $this->note("1.1.0", ["description" => ["second release"]]),
+        ]);
+    }
+
+    public function test_index_lists_versions(): void
+    {
+        $this->get('/version')
+            ->assertOk()
+            ->assertSee('1.0.0')
+            ->assertSee('1.1.0');
+    }
+
+    public function test_index_with_detail_view(): void
+    {
+        config(["versioning.list_view" => "version-with-detail"]);
+
+        $this->get('/version')->assertOk()->assertSee('first release');
+    }
+
+    public function test_show_renders_a_version(): void
+    {
+        $this->get('/version/1.1.0')->assertOk()->assertSee('second release');
+    }
+
+    public function test_show_prefers_individual_file(): void
+    {
+        mkdir(base_path('versions'));
+        file_put_contents(base_path('versions/1.0.0.json'), json_encode(
+            $this->note("1.0.0", ["description" => ["from the file"]])
+        ));
+
+        $this->get('/version/1.0.0')->assertOk()->assertSee('from the file');
+    }
+
+    public function test_show_unknown_version_is_404(): void
+    {
+        $this->get('/version/9.9.9')->assertNotFound();
+    }
+}
