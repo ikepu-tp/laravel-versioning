@@ -118,3 +118,21 @@ Pull Requests: We encourage code contributions for new features and bug fixes.
 ## License
 
 See [LICENSE](./LICENSE).
+
+## 開発環境 (Docker / WSL + VSCode)
+
+PHP 8.2以上のDocker環境を用意しています(既定は PHP 8.3)。
+
+### Makefile を使う場合
+```sh
+make build     # イメージ作成(WSLのUID/GIDを自動反映)
+make install   # composer install
+make shell     # コンテナ内bash
+make php82     # PHP 8.2で確認(php83 / php84 も可)
+```
+
+### VSCode Dev Containers を使う場合
+WSL上でリポジトリを開き、`Dev Containers: Reopen in Container` を実行します。`composer install` が自動で走り、推奨拡張機能も入ります。
+初回のみ、UID/GIDが1000以外の場合は `.env.example` を `.env` にコピーして値を設定してください。
+
+> リポジトリはWSLのファイルシステム(`~/`配下)に置くと高速です(`/mnt/c`配下は避ける)。
