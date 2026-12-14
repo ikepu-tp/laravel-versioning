@@ -136,3 +136,16 @@ WSL上でリポジトリを開き、`Dev Containers: Reopen in Container` を実
 初回のみ、UID/GIDが1000以外の場合は `.env.example` を `.env` にコピーして値を設定してください。
 
 > リポジトリはWSLのファイルシステム(`~/`配下)に置くと高速です(`/mnt/c`配下は避ける)。
+
+### 開発用コマンド / Intelephense
+
+`composer install` 後に以下が使えます。
+
+| コマンド | 内容 |
+| --- | --- |
+| `composer format` / `composer lint` | Laravel Pint で整形 / 整形チェック |
+| `composer analyse` | Larastan(PHPStan level 5)で静的解析 |
+| `composer ide-helper` | `_ide_helper.php` / `.phpstorm.meta.php` を生成(Intelephense の補完強化。gitignore済み) |
+| `composer test` | テスト実行(テスト導入後) |
+
+VSCode では推奨拡張(`.vscode/extensions.json`)をインストールすると、`vendor/` の Laravel を Intelephense が認識します。
