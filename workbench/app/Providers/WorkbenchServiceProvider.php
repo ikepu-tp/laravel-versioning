@@ -13,14 +13,13 @@ class WorkbenchServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // base_path() of the Testbench skeleton lives under vendor/, which is recreated by
-        // `composer install`. Link the data kept in ./workbench so release notes survive reinstalls.
-        $workbench = dirname(__DIR__, 2);
-        foreach (['version.json', 'versions'] as $name) {
-            $link = base_path($name);
-            if (!file_exists($link) && !is_link($link) && file_exists("{$workbench}/{$name}")) {
-                @symlink("{$workbench}/{$name}", $link);
-            }
+        // Serve release notes from ./workbench (version.json, versions/) instead of the Testbench
+        // skeleton under vendor/, which is recreated by `composer install` and may not be writable.
+        // Only for web requests: the `serve` command itself needs the skeleton's base path.
+        if (!$this->app->runningInConsole()) {
+            $storage = $this->app->storagePath();
+            $this->app->setBasePath(dirname(__DIR__, 2));
+            $this->app->useStoragePath($storage);
         }
     }
 }
