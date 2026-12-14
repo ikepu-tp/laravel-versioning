@@ -1,6 +1,6 @@
 {
     "name": "ikepu-tp/laravel-versioning",
-    "description": "",
+    "description": "Generate and display release notes for Laravel applications from a version.json file.",
     "type": "library",
     "keywords": [
         "laravel"

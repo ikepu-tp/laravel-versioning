@@ -1,4 +1,4 @@
-# Laravel Versionning
+# Laravel Versioning
 
 ## Features
 
@@ -13,11 +13,19 @@
 composer require ikepu-tp/laravel-versioning
 ```
 
+要件: PHP 8.2 以上、Laravel 11 / 12。
+
 ### 2. **Installation Command**
 
 ```bash
 php artisan versioning:install
 ```
+
+次のファイルがプロジェクトにコピーされます（既存の場合は上書き確認あり）。
+
+- `version.json` : リリースノートの保存先
+- `.github/workflows/release.yml` : GitHub Actions のリリース用ワークフロー
+- `versions/` ディレクトリも作成されます。
 
 ### 3. **Create Release Notes**
 
@@ -51,10 +59,53 @@ When creating release notes, the following information will be recorded using an
 | futurePlans     | N              | Plans for future changes (bulleted list).                        |
 | note            | N              | Additional notes.                                                |
 
+リリースノートは `version.json` に追記されます（データベースは使用しません）。
+
 ### 4. **View Release Notes**
 
 [http://localhost/version](http://localhost/version)
 *Please replace `http://localhost` with your own domain.
+
+- `/version` : リリースノート一覧
+- `/version/{version}` : 各バージョンの詳細
+
+### 5. **Editor**
+
+`/versioning/editor` でブラウザからリリースノートを編集できます（プレフィックスは `editor_prefix` で変更可能）。
+
+エディタは `VersioningEditorMiddleware` により **アプリケーションが `local` 環境のときのみ** アクセスでき、それ以外は 401 を返します。
+本番等で利用したい場合は、config の `editor_web_middleware` を独自のミドルウェア（認証・認可）に差し替えてください。
+
+```php
+// config/versioning.php
+"editor_web_middleware" => [
+    "web",
+    "auth",
+    "can:edit-release-notes", // 任意の認可
+],
+```
+
+## Configuration
+
+設定ファイル・ビュー・言語ファイルは publish してカスタマイズできます。
+
+```bash
+php artisan vendor:publish --tag=LaravelVersioning-config
+php artisan vendor:publish --tag=LaravelVersioning-views
+php artisan vendor:publish --tag=LaravelVersioning-lang
+```
+
+| Publish先 | 内容 |
+| --- | --- |
+| `config/versioning.php` | ミドルウェア、非表示キー(`except`)、一覧ビュー(`list_view`)、エディタのプレフィックス |
+| `resources/views/vendor/LaravelVersioning` | ビュー |
+| `resources/lang/vendor/LaravelVersioning` | 言語ファイル (en / ja) |
+
+`list_view` は `version-list` または `version-with-detail` を指定できます。
+
+## GitHub Actions Release
+
+`versioning:install` が配置する `.github/workflows/release.yml` は、`main` ブランチで `version.json` が更新（push）されるか手動実行されると、最新バージョンのタグ `v{version}` で GitHub Release を作成します。リリースノートの追加後に `version.json` をコミットして `main` へ push してください。
 
 ## Contributing
 
