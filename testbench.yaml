@@ -1,0 +1,23 @@
+providers:
+  - ikepu_tp\LaravelVersioning\LaravelVersioningServiceProvider
+  - Workbench\App\Providers\WorkbenchServiceProvider
+
+env:
+  APP_ENV: local
+  APP_DEBUG: true
+  APP_KEY: base64:YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWE=
+
+workbench:
+  start: /version
+  install: false
+  discovers:
+    web: true
+    api: false
+    commands: false
+    components: false
+    views: false
+  build:
+    - create-sqlite-db: false
+    - asset-publish: false
+  assets: []
+  sync: []

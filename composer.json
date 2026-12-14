@@ -36,15 +36,23 @@
   "require-dev": {
     "barryvdh/laravel-ide-helper": "^3.0",
     "larastan/larastan": "^3.0",
-    "laravel/pint": "^1.0"
+    "laravel/pint": "^1.0",
+    "orchestra/testbench": "^9.0|^10.0",
+    "phpunit/phpunit": "^10.5|^11.0"
   },
   "autoload-dev": {
     "psr-4": {
-      "ikepu_tp\\LaravelVersioning\\Tests\\": "tests/"
+      "ikepu_tp\\LaravelVersioning\\Tests\\": "tests/",
+      "Workbench\\App\\": "workbench/app/",
+      "App\\": "workbench/app/"
     }
   },
   "scripts": {
     "test": "phpunit",
+    "serve": [
+      "Composer\\Config::disableProcessTimeout",
+      "@php vendor/bin/testbench serve --host=0.0.0.0"
+    ],
     "format": "pint",
     "lint": "pint --test",
     "analyse": "phpstan analyse --memory-limit=1G",

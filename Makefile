@@ -5,7 +5,7 @@ export GID := $(shell id -g)
 DC  = docker compose
 RUN = $(DC) run --rm app
 
-.PHONY: help build up down shell install update test php82 php83 php84 clean
+.PHONY: help build up down shell install update test serve php82 php83 php84 clean
 help: ## コマンド一覧
 	@grep -E '^[a-zA-Z0-9_-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
 
@@ -23,6 +23,8 @@ update: ## composer update
 	$(RUN) composer update
 test: ## テスト実行(テスト導入後に有効)
 	$(RUN) composer test
+serve: up ## 開発用アプリ起動 → http://localhost:8000/version
+	$(DC) exec app composer serve
 php82 php83 php84: ## PHPバージョン切替でシェル: make php82
 	PHP_VERSION=$(patsubst php8%,8.%,$@) $(DC) build && PHP_VERSION=$(patsubst php8%,8.%,$@) $(RUN) bash
 clean: ## コンテナ・ボリューム削除

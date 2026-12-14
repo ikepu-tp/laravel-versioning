@@ -137,6 +137,30 @@ WSL上でリポジトリを開き、`Dev Containers: Reopen in Container` を実
 
 > リポジトリはWSLのファイルシステム(`~/`配下)に置くと高速です(`/mnt/c`配下は避ける)。
 
+## Development
+
+手元で `/version` 画面と editor を確認しながら開発できます（[Orchestra Testbench](https://packages.tools/testbench) の workbench を使用）。
+
+```bash
+composer install
+composer serve        # http://localhost:8000/version
+```
+
+- 一覧: <http://localhost:8000/version>
+- Editor: <http://localhost:8000/versioning/editor> （`APP_ENV=local` は `testbench.yaml` で設定済みのため 401 になりません）
+- サンプルデータは `workbench/version.json`、editor で作成した `versions/*.json` は `workbench/versions/` に保存されます（`composer install` し直しても残ります）。
+- ポート 8000 が使用中の場合: `composer serve -- --port=8001`
+- テスト: `composer test`
+
+### Docker / Dev Containers
+
+```bash
+make serve            # コンテナ起動 → composer serve。ホストの http://localhost:8000/version を開く
+```
+
+ホスト側のポートを変える場合は `.env` の `APP_PORT` を変更してください。
+Dev Containers ではコンテナ内で `composer serve` を実行すると、ポート 8000 が自動で転送されます。
+
 ### 開発用コマンド / Intelephense
 
 `composer install` 後に以下が使えます。
