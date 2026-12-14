@@ -1,54 +1,68 @@
 {
-    "name": "ikepu-tp/laravel-versioning",
-    "description": "Generate and display release notes for Laravel applications from a version.json file.",
-    "type": "library",
-    "keywords": [
-        "laravel"
-    ],
-    "homepage": "https://ikepu-tp.com",
-    "support": {
-        "issues": "https://github.com/ikepu-tp/laravel-versioning/issues",
-        "source": "https://github.com/ikepu-tp/laravel-versioning"
-    },
-    "require": {
-        "php": "^8.2",
-        "laravel/framework": "^11.0|^12.0"
-    },
-    "license": "MIT",
-    "autoload": {
-        "psr-4": {
-            "ikepu_tp\\LaravelVersioning\\": "./src/"
-        }
-    },
-    "authors": [
-        {
-            "name": "ikepu-tp",
-            "email": "program@ikepu-tp.com"
-        }
-    ],
-    "extra": {
-        "laravel": {
-            "providers": [
-                "ikepu_tp\\LaravelVersioning\\LaravelVersioningServiceProvider"
-            ]
-        }
-    },
-    "require-dev": {
-        "orchestra/testbench": "^9.0|^10.0",
-        "phpunit/phpunit": "^10.5|^11.0"
-    },
-    "autoload-dev": {
-        "psr-4": {
-            "ikepu_tp\\LaravelVersioning\\Tests\\": "tests/",
-            "Workbench\\App\\": "workbench/app/",
-            "App\\": "workbench/app/"
-        }
-    },
-    "scripts": {
-        "test": "phpunit",
-        "serve": [
-            "Composer\\Config::disableProcessTimeout",
-            "@php vendor/bin/testbench serve --host=0.0.0.0"
-        ]
+  "name": "ikepu-tp/laravel-versioning",
+  "description": "Generate and display release notes for Laravel applications from a version.json file.",
+  "type": "library",
+  "keywords": [
+    "laravel"
+  ],
+  "homepage": "https://ikepu-tp.com",
+  "support": {
+    "issues": "https://github.com/ikepu-tp/laravel-versioning/issues",
+    "source": "https://github.com/ikepu-tp/laravel-versioning"
+  },
+  "require": {
+    "php": "^8.2",
+    "laravel/framework": "^11.0|^12.0"
+  },
+  "license": "MIT",
+  "autoload": {
+    "psr-4": {
+      "ikepu_tp\\LaravelVersioning\\": "./src/"
     }
+  },
+  "authors": [
+    {
+      "name": "ikepu-tp",
+      "email": "program@ikepu-tp.com"
+    }
+  ],
+  "extra": {
+    "laravel": {
+      "providers": [
+        "ikepu_tp\\LaravelVersioning\\LaravelVersioningServiceProvider"
+      ]
+    }
+  },
+  "require-dev": {
+    "barryvdh/laravel-ide-helper": "^3.0",
+    "larastan/larastan": "^3.0",
+    "laravel/pint": "^1.0",
+    "orchestra/testbench": "^9.0|^10.0",
+    "phpunit/phpunit": "^10.5|^11.0"
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "ikepu_tp\\LaravelVersioning\\Tests\\": "tests/",
+      "Workbench\\App\\": "workbench/app/",
+      "App\\": "workbench/app/"
+    }
+  },
+  "scripts": {
+    "test": "phpunit",
+    "serve": [
+      "Composer\\Config::disableProcessTimeout",
+      "@php vendor/bin/testbench serve --host=0.0.0.0"
+    ],
+    "format": "pint",
+    "lint": "pint --test",
+    "analyse": "phpstan analyse --memory-limit=1G",
+    "ide-helper": [
+      "@php vendor/bin/testbench ide-helper:generate",
+      "@php vendor/bin/testbench ide-helper:meta"
+    ]
+  },
+  "config": {
+    "sort-packages": true,
+    "optimize-autoloader": true
+  }
 }

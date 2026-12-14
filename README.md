@@ -160,3 +160,16 @@ make serve            # コンテナ起動 → composer serve。ホストの htt
 
 ホスト側のポートを変える場合は `.env` の `APP_PORT` を変更してください。
 Dev Containers ではコンテナ内で `composer serve` を実行すると、ポート 8000 が自動で転送されます。
+
+### 開発用コマンド / Intelephense
+
+`composer install` 後に以下が使えます。
+
+| コマンド | 内容 |
+| --- | --- |
+| `composer format` / `composer lint` | Laravel Pint で整形 / 整形チェック |
+| `composer analyse` | Larastan(PHPStan level 5)で静的解析 |
+| `composer ide-helper` | `_ide_helper.php` / `.phpstorm.meta.php` を生成(Intelephense の補完強化。gitignore済み) |
+| `composer test` | テスト実行(テスト導入後) |
+
+VSCode では推奨拡張(`.vscode/extensions.json`)をインストールすると、`vendor/` の Laravel を Intelephense が認識します。

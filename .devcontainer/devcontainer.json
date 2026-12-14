@@ -15,7 +15,7 @@
       "extensions": [
         "bmewburn.vscode-intelephense-client",
         "xdebug.php-debug",
-        "junstyle.php-cs-fixer",
+        "open-southeners.laravel-pint",
         "recca0120.vscode-phpunit",
         "editorconfig.editorconfig",
         "streetsidesoftware.code-spell-checker",
@@ -23,6 +23,8 @@
       ],
       "settings": {
         "php.validate.executablePath": "/usr/local/bin/php",
+        "intelephense.environment.phpVersion": "8.2.0",
+        "intelephense.files.maxSize": 5000000,
         "files.eol": "\n"
       }
     }
