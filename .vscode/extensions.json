@@ -1,0 +1,11 @@
+{
+  "recommendations": [
+    "bmewburn.vscode-intelephense-client",
+    "open-southeners.laravel-pint",
+    "recca0120.vscode-phpunit",
+    "editorconfig.editorconfig"
+  ],
+  "unwantedRecommendations": [
+    "felixfbecker.php-intellisense"
+  ]
+}
