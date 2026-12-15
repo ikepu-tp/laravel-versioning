@@ -56,6 +56,16 @@ return [
 
     /**
      * ----------------------------------------------------------------
+     * Markdown
+     * ----------------------------------------------------------------
+     * Render Markdown in each item (raw HTML is always stripped and
+     * unsafe links such as "javascript:" are disabled).
+     * Set false to show items as plain text.
+     */
+    "markdown" => true,
+
+    /**
+     * ----------------------------------------------------------------
      * Prefix on Editor Pages
      * ----------------------------------------------------------------
      */
