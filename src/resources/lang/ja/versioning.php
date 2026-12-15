@@ -27,4 +27,5 @@ return [
     "remove_row" => "削除",
     "save" => "保存",
     "version_type" => "バージョン種別",
+    "markdown_hint" => "Markdown記法が使えます: **太字**, *斜体*, `コード`, [リンク](https://example.com), ![画像](url)。生のHTMLは除去されます。",
 ];

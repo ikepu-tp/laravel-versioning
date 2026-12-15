@@ -27,4 +27,5 @@ return [
     "remove_row" => "Remove",
     "save" => "Save",
     "version_type" => "Version type",
+    "markdown_hint" => "Markdown supported: **bold**, *italic*, `code`, [link](https://example.com), ![image](url). Raw HTML is removed.",
 ];
