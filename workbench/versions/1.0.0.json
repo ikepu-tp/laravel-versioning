@@ -1,0 +1,29 @@
+{
+    "version": "1.0.0",
+    "releaseDate": "2026/12/15",
+    "createdDate": "2026/12/15",
+    "authors": {
+        "1797337940430": {
+            "name": "ikepu-tp",
+            "homepage": "https://ikepu-tp.com",
+            "email": "program@ikepu-tp.com"
+        }
+    },
+    "url": [
+        "https://github.com/ikepu-tp/laravel-versioning"
+    ],
+    "description": [
+        "Laravelバージョニングライブラリを公開しました！！"
+    ],
+    "newFeatures": [
+        "バージョンの管理やリリースノートの作成ができます！"
+    ],
+    "changedFeatures": null,
+    "deletedFeatures": null,
+    "notice": [
+        "バージョン履歴やリリースノートの作成がメイン機能です。"
+    ],
+    "security": null,
+    "futurePlans": null,
+    "note": null
+}

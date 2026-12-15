@@ -15,7 +15,7 @@ class VersionFileService extends Service
 
     public static function getVersions(): array
     {
-        return self::getJson(base_path("version.json"));
+        return array_reverse(self::getJson(base_path("version.json")));
     }
 
     /**

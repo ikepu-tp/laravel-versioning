@@ -1,11 +1,7 @@
 [
   {
-    "version": "1.1.0",
-    "path": "versions/1.1.0.json"
-  },
-  {
-    "version": "1.1.1",
-    "path": "versions/1.1.1.json"
+    "version": "1.0.0",
+    "path": "versions/1.0.0.json"
   },
   {
     "version": "2.0.0",

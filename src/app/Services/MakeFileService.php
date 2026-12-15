@@ -2,6 +2,7 @@
 
 namespace ikepu_tp\LaravelVersioning\app\Services;
 
+use Carbon\Carbon;
 use Exception;
 
 class MakeFileService extends Service
@@ -92,13 +93,13 @@ class MakeFileService extends Service
         ?array $futurePlans = null,
         ?array $note = null,
     ): array {
-        if (is_null($releaseDate)) $releaseDate = now()->format('Y/m/d');
-        if (is_null($createdDate)) $createdDate = now()->format('Y/m/d');
+        $rd = new Carbon($releaseDate ?? now()->format('Y/m/d'));
+        $cd = new Carbon($createdDate ?? now()->format('Y/m/d'));
 
         $this->newVersion = [
             "version" => $version,
-            "releaseDate" => $releaseDate,
-            "createdDate" => $createdDate,
+            "releaseDate" => $rd->format('Y/m/d'),
+            "createdDate" => $cd->format('Y/m/d'),
             "authors" => $authors,
             "url" => $url,
             "description" => $description,

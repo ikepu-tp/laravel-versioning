@@ -6,6 +6,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class VersioningEditorMiddleware
 {
@@ -16,7 +17,7 @@ class VersioningEditorMiddleware
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (!App::isLocal()) abort(401);
+        if (!App::isLocal()) throw new NotFoundHttpException("Not Found");
         return $next($request);
     }
 }
