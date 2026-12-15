@@ -13,7 +13,7 @@
 composer require ikepu-tp/laravel-versioning
 ```
 
-要件: PHP 8.2 以上、Laravel 11 / 12。
+要件: PHP 8.2 以上、Laravel 11 / 12 / 13(Laravel 13 は PHP 8.3 以上が必要)。
 
 ### 2. **Installation Command**
 
