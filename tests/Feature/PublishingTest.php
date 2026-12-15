@@ -13,7 +13,7 @@ class PublishingTest extends TestCase
         parent::tearDown();
     }
 
-    private function seed(): void
+    private function seedPublishing(): void
     {
         Carbon::setTestNow(Carbon::parse('2026-06-01 12:00:00', 'UTC'));
         $this->seedVersions([
@@ -26,7 +26,7 @@ class PublishingTest extends TestCase
 
     public function test_index_hides_drafts_and_scheduled_versions(): void
     {
-        $this->seed();
+        $this->seedPublishing();
 
         $this->get('/version')
             ->assertOk()
@@ -38,7 +38,7 @@ class PublishingTest extends TestCase
 
     public function test_detail_of_unpublished_version_is_404(): void
     {
-        $this->seed();
+        $this->seedPublishing();
 
         $this->get('/version/1.0.0')->assertOk();
         $this->get('/version/1.3.0')->assertOk();
@@ -48,7 +48,7 @@ class PublishingTest extends TestCase
 
     public function test_scheduled_version_appears_once_publish_time_arrives(): void
     {
-        $this->seed();
+        $this->seedPublishing();
         $this->get('/version/1.2.0')->assertNotFound();
 
         Carbon::setTestNow(Carbon::parse('2026-06-02 00:00:00', 'UTC'));
@@ -84,7 +84,7 @@ class PublishingTest extends TestCase
 
     public function test_editor_can_see_and_preview_drafts(): void
     {
-        $this->seed();
+        $this->seedPublishing();
 
         $this->get('/versioning/editor')
             ->assertOk()
@@ -96,7 +96,7 @@ class PublishingTest extends TestCase
 
     public function test_editor_form_shows_publication_inputs(): void
     {
-        $this->seed();
+        $this->seedPublishing();
 
         $this->get('/versioning/editor/1.1.0/edit')
             ->assertOk()
