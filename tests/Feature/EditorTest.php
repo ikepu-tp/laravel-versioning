@@ -29,8 +29,8 @@ class EditorTest extends TestCase
     {
         $this->app['env'] = 'production';
 
-        $this->get('/versioning/editor')->assertUnauthorized();
-        $this->post('/versioning/editor', [])->assertUnauthorized();
+        $this->get('/versioning/editor')->assertNotFound();
+        $this->post('/versioning/editor', [])->assertNotFound();
         $this->assertCount(1, VersionFileService::getVersions());
     }
 

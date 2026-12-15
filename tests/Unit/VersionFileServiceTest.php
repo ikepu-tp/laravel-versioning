@@ -8,6 +8,15 @@ use ikepu_tp\LaravelVersioning\Tests\TestCase;
 
 class VersionFileServiceTest extends TestCase
 {
+    public function test_newest_first_reverses_file_order_without_changing_it(): void
+    {
+        $versions = [["version" => "1.0.0"], ["version" => "1.1.0"]];
+        VersionFileService::saveVersions($versions);
+
+        $this->assertSame(array_reverse($versions), VersionFileService::getVersionsNewestFirst());
+        $this->assertSame($versions, VersionFileService::getVersions());
+    }
+
     public function test_save_and_get_versions_roundtrip(): void
     {
         $versions = [["version" => "1.0.0", "path" => "versions/1.0.0.json", "note" => ["日本語/slash"]]];

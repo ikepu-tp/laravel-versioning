@@ -1,32 +1,14 @@
 [
-    {
-        "version": "1.1.0",
-        "releaseDate": "2026/02/01",
-        "createdDate": "2026/02/01",
-        "authors": ["ikepu-tp"],
-        "url": ["https://github.com/ikepu-tp/laravel-versioning"],
-        "description": ["サンプルのリリースノートです。"],
-        "newFeatures": ["エディタ画面を追加", "一覧表示を追加"],
-        "changedFeatures": ["表示レイアウトを調整"],
-        "deletedFeatures": null,
-        "notice": ["これは開発用のサンプルデータです。"],
-        "security": null,
-        "futurePlans": ["API の提供"],
-        "note": null
-    },
-    {
-        "version": "1.0.0",
-        "releaseDate": "2026/01/01",
-        "createdDate": "2026/01/01",
-        "authors": ["ikepu-tp"],
-        "url": null,
-        "description": ["最初のリリース。"],
-        "newFeatures": ["リリースノートの生成"],
-        "changedFeatures": null,
-        "deletedFeatures": null,
-        "notice": null,
-        "security": null,
-        "futurePlans": null,
-        "note": null
-    }
+  {
+    "version": "1.0.0",
+    "path": "versions/1.0.0.json"
+  },
+  {
+    "version": "2.0.0",
+    "path": "versions/2.0.0.json"
+  },
+  {
+    "version": "2.1.0",
+    "path": "versions/2.1.0.json"
+  }
 ]

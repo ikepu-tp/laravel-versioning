@@ -2,5 +2,7 @@
     'title' => null,
 ])
 @if (!empty($title))
-  <h3 class="border-bottom mt-4 mb-2 py-1">{{ __('versioning::versioning.' . $title) }}</h3>
+  <h3 class="mb-2 mt-6 border-b border-slate-200 pb-1 text-base font-semibold text-slate-700">
+    {{ __('versioning::versioning.' . $title) }}
+  </h3>
 @endif

@@ -2,11 +2,7 @@
     'name' => '',
     'count' => 0,
 ])
-
-<div class="border rounded px-3 py-2 mb-2">
-  入力欄の追加：
-  <input type="number" name="add[{{ $name }}]" class="form-control w-auto d-inline-block"
-    value="{{ $count }}">
-  <button type="submit" name="add_button" class="btn btn-outline-secondary d-inline-block"
-    value="{{ $name }}">追加</button>
-</div>
+<button type="button" data-add-row="{{ $name }}"
+  class="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 shadow-sm hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+  <span aria-hidden="true">+</span> {{ __('versioning::versioning.add_row') }}
+</button>

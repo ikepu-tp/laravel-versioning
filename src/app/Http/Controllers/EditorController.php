@@ -16,7 +16,7 @@ class EditorController extends BaseController
     public function index(Request $request)
     {
         return response()->view("LaravelVersioning::editor.index", [
-            "versions" => VersionFileService::getVersions(),
+            "versions" => VersionFileService::getVersionsNewestFirst(),
             "type" => VersionFileService::listView(),
         ]);
     }

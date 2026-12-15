@@ -4,11 +4,14 @@
     'name' => '',
 ])
 @include('LaravelVersioning::title', ['title' => $title])
-@include('LaravelVersioning::editor.addButton', ['name' => $name])
-<ul>
+<div data-list="{{ $name }}" class="space-y-2">
   @foreach ($items as $item)
-    <li class="mb-2">
-      <textarea name="{{ $name }}[]" class="form-control" style="width: 100%; height: auto;">{{ $item }}</textarea>
-    </li>
+    @include('LaravelVersioning::editor.row', ['name' => $name, 'value' => $item])
   @endforeach
-</ul>
+</div>
+<template data-template="{{ $name }}">
+  @include('LaravelVersioning::editor.row', ['name' => $name, 'value' => ''])
+</template>
+<div class="mt-2">
+  @include('LaravelVersioning::editor.addButton', ['name' => $name])
+</div>

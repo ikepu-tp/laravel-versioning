@@ -73,7 +73,7 @@ When creating release notes, the following information will be recorded using an
 
 `/versioning/editor` でブラウザからリリースノートを編集できます（プレフィックスは `editor_prefix` で変更可能）。
 
-エディタは `VersioningEditorMiddleware` により **アプリケーションが `local` 環境のときのみ** アクセスでき、それ以外は 401 を返します。
+エディタは `VersioningEditorMiddleware` により **アプリケーションが `local` 環境のときのみ** アクセスでき、それ以外はルート自体を登録せず 404 を返します。
 本番等で利用したい場合は、config の `editor_web_middleware` を独自のミドルウェア（認証・認可）に差し替えてください。
 
 ```php
@@ -147,7 +147,7 @@ composer serve        # http://localhost:8000/version
 ```
 
 - 一覧: <http://localhost:8000/version>
-- Editor: <http://localhost:8000/versioning/editor> （`APP_ENV=local` は `testbench.yaml` で設定済みのため 401 になりません）
+- Editor: <http://localhost:8000/versioning/editor> （`APP_ENV=local` は `testbench.yaml` で設定済みのため 404 になりません）
 - サンプルデータは `workbench/version.json`、editor で作成した `versions/*.json` は `workbench/versions/` に保存されます（`composer install` し直しても残ります）。
 - ポート 8000 が使用中の場合: `composer serve -- --port=8001`
 - テスト: `composer test`

@@ -19,6 +19,15 @@ class VersionFileService extends Service
     }
 
     /**
+     * Versions for display, newest first.
+     * `getVersions()` keeps the file order, which is what generate/save rely on.
+     */
+    public static function getVersionsNewestFirst(): array
+    {
+        return array_reverse(self::getVersions());
+    }
+
+    /**
      * Find a release note by version.
      * Prefers `versions/{version}.json`, then falls back to the entry in `version.json`.
      *
