@@ -14,7 +14,7 @@ class VersionController extends BaseController
     public function index(Request $request)
     {
         return response()->view("LaravelVersioning::version", [
-            "versions" => VersionFileService::getVersions(),
+            "versions" => VersionFileService::getVersionsNewestFirst(),
             "type" => VersionFileService::listView(),
         ]);
     }

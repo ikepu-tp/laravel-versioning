@@ -34,6 +34,7 @@ abstract class TestCase extends Orchestra
     protected function defineEnvironment($app): void
     {
         $app['config']->set('app.key', 'base64:' . base64_encode(str_repeat('a', 32)));
+        $app['env'] = 'local'; // editor routes are only registered locally (at boot)
     }
 
     /** Remove files the package writes into the (shared) skeleton base path. */
