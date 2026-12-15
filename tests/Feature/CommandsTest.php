@@ -31,7 +31,7 @@ class CommandsTest extends TestCase
     {
         config(["versioning.except" => [
             "author", "url", "description", "newFeatures", "changedFeatures",
-            "deletedFeatures", "notice", "security", "futurePlans", "note",
+            "deletedFeatures", "notice", "security", "futurePlans", "note", "draft", "publishAt",
         ]]);
         $this->seedVersions([["version" => "1.2.3", "path" => "versions/1.2.3.json"]]);
 
@@ -49,7 +49,7 @@ class CommandsTest extends TestCase
     {
         config(["versioning.except" => [
             "author", "url", "newFeatures", "changedFeatures",
-            "deletedFeatures", "notice", "security", "futurePlans", "note",
+            "deletedFeatures", "notice", "security", "futurePlans", "note", "draft", "publishAt",
         ]]);
         $this->seedVersions([]);
 
@@ -61,6 +61,25 @@ class CommandsTest extends TestCase
 
         $note = VersionFileService::getJson(base_path('versions/1.0.0.json'));
         $this->assertSame(["first change"], $note["description"]);
+    }
+
+    public function test_make_asks_draft_and_publish_at(): void
+    {
+        config(["versioning.except" => [
+            "author", "url", "description", "newFeatures", "changedFeatures",
+            "deletedFeatures", "notice", "security", "futurePlans", "note",
+        ]]);
+        $this->seedVersions([]);
+
+        $this->artisan('versioning:make', ['--major' => true])
+            ->expectsQuestion('When will you release?', '2026/05/05')
+            ->expectsConfirmation('Save as a draft (hidden from users)?', 'yes')
+            ->expectsQuestion('When to publish? (e.g. 2026/05/05 10:00, leave empty to publish immediately)', '2026/05/05 10:30')
+            ->assertSuccessful();
+
+        $note = VersionFileService::getJson(base_path('versions/1.0.0.json'));
+        $this->assertTrue($note["draft"]);
+        $this->assertSame("2026/05/05 10:30", $note["publishAt"]);
     }
 
     private function existsQuestion(string $file): string

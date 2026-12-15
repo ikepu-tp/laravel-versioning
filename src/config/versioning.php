@@ -43,6 +43,8 @@ return [
         //"security",
         //"futurePlans",
         //"note",
+        //"draft",
+        //"publishAt",
     ],
 
     /**

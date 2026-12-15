@@ -46,6 +46,8 @@ class MakeCommand extends Command
             $this->getSecurity(),
             $this->getFuture(),
             $this->getNote(),
+            $this->getDraft(),
+            $this->getPublishAt(),
         );
         $makeFileService->generate();
         dump($makeFileService->getNewVersion());
@@ -71,6 +73,19 @@ class MakeCommand extends Command
     protected function getReleaseDate(): string
     {
         return $this->ask("When will you release?", now()->format('Y/m/d'));
+    }
+
+    protected function getDraft(): bool
+    {
+        if (in_array("draft", config("versioning.except", []))) return false;
+        return $this->confirm("Save as a draft (hidden from users)?", false);
+    }
+
+    protected function getPublishAt(): ?string
+    {
+        if (in_array("publishAt", config("versioning.except", []))) return null;
+        $answer = $this->ask("When to publish? (e.g. 2026/05/05 10:00, leave empty to publish immediately)", null);
+        return $answer ?: null;
     }
 
     protected function getAskArray(string|array $ask): array|null

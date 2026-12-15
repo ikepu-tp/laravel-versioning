@@ -27,4 +27,11 @@ return [
     "remove_row" => "削除",
     "save" => "保存",
     "version_type" => "バージョン種別",
+    "publication" => "公開設定",
+    "draft" => "下書き（非公開）",
+    "publish at" => "公開日時",
+    "status" => "状態",
+    "state_published" => "公開中",
+    "state_scheduled" => "予約公開",
+    "state_draft" => "下書き",
 ];

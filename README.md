@@ -58,8 +58,23 @@ When creating release notes, the following information will be recorded using an
 | security        | N              | Security-related information to convey to users (bulleted list). |
 | futurePlans     | N              | Plans for future changes (bulleted list).                        |
 | note            | N              | Additional notes.                                                |
+| draft           | N              | `true` saves the version as a draft (hidden from general users). |
+| publishAt       | N              | Publish date/time (e.g. `2026/05/05 10:30`). Hidden until then.  |
 
 リリースノートは `version.json` に追記されます（データベースは使用しません）。
+
+#### 下書き・予約公開
+
+バージョンごとに公開状態を制御できます。キーは `versions/{version}.json`（または `version.json` 内のエントリ）に保存されます。
+
+- `draft`（bool、既定 `false`）: `true` の間は非公開。
+- `publishAt`（日時、例 `2026/05/05 10:30`）: この日時になるまで非公開。`config('app.timezone')` で解釈されます。
+- どちらも未指定なら公開扱いです（既存データはそのまま動作します）。`draft` が `true` なら `publishAt` に関わらず非公開です。
+- `releaseDate`（表示用のリリース日）とは独立しており、未来の `releaseDate` だけでは予約扱いになりません。
+- 非公開のバージョンは `/version` の一覧に出ず、`/version/{version}` は 404 になります。公開日時に到達すると自動で表示されます。
+- ローカル環境のエディタ（`/versioning/editor`）では、下書き・予約中も一覧に「下書き」「予約公開」として表示され、詳細（プレビュー）も確認できます。編集画面から公開設定を変更できます。
+- `versioning:make` は「下書きとして保存するか」「公開日時」を質問します（空のままなら即公開）。`config/versioning.php` の `except` に `draft` / `publishAt` を指定すると質問・入力欄を省略できます。
+- 公開関連キーは画面には表示されません。
 
 ### 4. **View Release Notes**
 
@@ -105,7 +120,7 @@ php artisan vendor:publish --tag=LaravelVersioning-lang
 
 ## GitHub Actions Release
 
-`versioning:install` が配置する `.github/workflows/release.yml` は、`main` ブランチで `version.json` が更新（push）されるか手動実行されると、最新バージョンのタグ `v{version}` で GitHub Release を作成します。リリースノートの追加後に `version.json` をコミットして `main` へ push してください。
+`versioning:install` が配置する `.github/workflows/release.yml` は、`main` ブランチで `version.json` が更新（push）されるか手動実行されると、最新バージョンのタグ `v{version}` で GitHub Release を作成します。リリースノートの追加後に `version.json` をコミットして `main` へ push してください。下書き（`draft`）や公開日時前（`publishAt`）のバージョンはリリース対象外で、最新の「公開済み」バージョンが対象です。ワークフローは毎時実行され、予約公開の時刻（UTC）を過ぎると、まだタグのないバージョンのリリースを作成します。
 
 ## Contributing
 

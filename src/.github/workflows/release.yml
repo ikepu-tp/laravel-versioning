@@ -9,6 +9,9 @@ on:
     paths:
       - version.json
   workflow_dispatch:
+  schedule:
+    # Publishes scheduled versions (`publishAt`) once their time has come.
+    - cron: "0 * * * *"
 
 jobs:
   publish:
@@ -27,9 +30,37 @@ jobs:
           node-version: 18
 
       - name: set version
-        run: node -p -e 'const version=require("./version.json");`RELEASED_VERSION=v${version[version.length - 1]["version"]}`' >> $GITHUB_ENV
+        # Latest *published* version: skips drafts (`draft`) and scheduled ones (`publishAt` in the future).
+        # `publishAt` is compared in UTC (the runner's time zone).
+        run: |
+          node -e '
+          const fs = require("fs");
+          const list = require("./version.json");
+          const now = new Date();
+          const published = (v) => {
+            if (v.draft === true || v.draft === "true" || v.draft === 1 || v.draft === "1") return false;
+            if (!v.publishAt) return true;
+            const at = new Date(String(v.publishAt).replace(/\//g, "-").replace(" ", "T") + "Z");
+            return isNaN(at) || at <= now;
+          };
+          let latest = null;
+          for (const entry of list) {
+            let note = entry;
+            if (entry.path && fs.existsSync(entry.path)) note = JSON.parse(fs.readFileSync(entry.path, "utf8"));
+            if (published(note)) latest = note;
+          }
+          fs.appendFileSync(process.env.GITHUB_ENV, latest ? `RELEASED_VERSION=v${latest.version}\n` : "RELEASED_VERSION=\n");
+          '
+
+      - name: skip if nothing to release
+        if: env.RELEASED_VERSION != ''
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/${{ env.RELEASED_VERSION }}" >/dev/null 2>&1; then
+            echo "RELEASED_VERSION=" >> $GITHUB_ENV
+          fi
 
       - name: create release branch
+        if: env.RELEASED_VERSION != ''
         run: |
           git config --global user.name 'github-actions[bot]'
           git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -38,6 +69,7 @@ jobs:
           git branch -a
 
       - name: create release
+        if: env.RELEASED_VERSION != ''
         run: |
           curl -X POST \
             -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \

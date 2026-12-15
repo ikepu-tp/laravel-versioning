@@ -105,6 +105,8 @@ class EditorController extends BaseController
             $request->input("security"),
             $request->input("futurePlans", $request->input("future")),
             $request->input("note"),
+            $request->boolean("draft"),
+            $request->input("publishAt"),
         );
         return $makeFileService;
     }
