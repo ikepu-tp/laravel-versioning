@@ -11,7 +11,11 @@ class EditorTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->withoutMiddleware(ValidateCsrfToken::class);
+        // Laravel 13 renamed the CSRF middleware to PreventRequestForgery.
+        $this->withoutMiddleware(array_filter([
+            ValidateCsrfToken::class,
+            'Illuminate\\Foundation\\Http\\Middleware\\PreventRequestForgery',
+        ], fn (string $class): bool => class_exists($class)));
         $this->seedVersions([["version" => "1.0.0", "path" => "versions/1.0.0.json"]]);
         mkdir(base_path('versions'));
         file_put_contents(base_path('versions/1.0.0.json'), json_encode($this->note("1.0.0")));
