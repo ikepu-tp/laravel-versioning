@@ -27,7 +27,7 @@ jobs:
           node-version: 18
 
       - name: set version
-        run: node -p -e 'const version=require("./version.json");`RELEASED_VERSION=v${version[version.length - 1]["version"]}`' >> $GITHUB_ENV
+        run: node -p -e 'const version=require("./version.json");`RELEASED_VERSION=v${version["version"]}`' >> $GITHUB_ENV
 
       - name: create release branch
         run: |
