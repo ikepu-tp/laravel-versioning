@@ -6,6 +6,10 @@ env:
   APP_ENV: local
   APP_DEBUG: true
   APP_KEY: base64:YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWE=
+  APP_LOCALE: ja
+  APP_FALLBACK_LOCALE: ja
+  APP_FAKER_LOCALE: ja_JP
+  APP_TIMEZONE: Asia/Tokyo
 
 workbench:
   start: /version
