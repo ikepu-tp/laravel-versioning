@@ -31,6 +31,13 @@ class ReleaseNoteFormatter extends Service
             if (!is_null($json[$key] ?? null)) $json[$key] = (new DateTime($json[$key]))->format("Y-m-d");
         }
 
+        $json["draft"] = filter_var($json["draft"] ?? false, FILTER_VALIDATE_BOOLEAN);
+        if (!empty($json["publishAt"])) {
+            $json["publishAt"] = (new DateTime($json["publishAt"]))->format("Y-m-d\\TH:i");
+        } else {
+            $json["publishAt"] = null;
+        }
+
         if (isset($json["Author"])) $json["authors"] = $json["Author"];
         $authors = $json["authors"] ?? null;
         if (is_string($authors)) $authors = [["name" => $authors]];

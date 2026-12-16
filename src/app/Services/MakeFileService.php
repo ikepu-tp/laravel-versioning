@@ -76,6 +76,8 @@ class MakeFileService extends Service
      * @param array<int, string>|null $security
      * @param array<int, string>|null $futurePlans
      * @param array<int, string>|null $note
+     * @param bool|null $draft save as a draft (hidden from general users)
+     * @param string|null $publishAt publish date/time (app.timezone); hidden until then
      * @return array<string, mixed>
      */
     public function generateReleaseNote(
@@ -92,6 +94,8 @@ class MakeFileService extends Service
         ?array $security = null,
         ?array $futurePlans = null,
         ?array $note = null,
+        ?bool $draft = null,
+        ?string $publishAt = null,
     ): array {
         $rd = new Carbon($releaseDate ?? now()->format('Y/m/d'));
         $cd = new Carbon($createdDate ?? now()->format('Y/m/d'));
@@ -111,6 +115,10 @@ class MakeFileService extends Service
             "futurePlans" => $futurePlans,
             "note" => $note,
         ];
+        if ($draft) $this->newVersion["draft"] = true;
+        if (!empty($publishAt)) {
+            $this->newVersion["publishAt"] = Carbon::parse($publishAt, config("app.timezone"))->format('Y/m/d H:i');
+        }
 
         return $this->newVersion;
     }

@@ -13,6 +13,8 @@
         'security' => [],
         'futurePlans' => [],
         'note' => [],
+        'draft' => false,
+        'publishAt' => null,
     ],
 ])
 @extends('LaravelVersioning::layout')
@@ -70,6 +72,23 @@
           required>
       </label>
     </div>
+    @unless (in_array('draft', config('versioning.except', [])) && in_array('publishAt', config('versioning.except', [])))
+      <fieldset class="grid gap-4 rounded-md border border-slate-200 p-4 sm:grid-cols-2">
+        <legend class="px-2 text-sm font-medium text-slate-700">{{ __('versioning::versioning.publication') }}</legend>
+        @unless (in_array('draft', config('versioning.except', [])))
+          <label class="flex items-center gap-2 text-sm font-medium text-slate-700">
+            <input type="checkbox" name="draft" value="1" @checked($version['draft'] ?? false)>
+            {{ __('versioning::versioning.draft') }}
+          </label>
+        @endunless
+        @unless (in_array('publishAt', config('versioning.except', [])))
+          <label class="block text-sm font-medium text-slate-700">{{ __('versioning::versioning.publish at') }}
+            <input type="datetime-local" name="publishAt" class="{{ $input }} mt-1"
+              value="{{ $version['publishAt'] ?? '' }}">
+          </label>
+        @endunless
+      </fieldset>
+    @endunless
     <div>
       @include('LaravelVersioning::title', ['title' => 'authors'])
       <div data-list="authors" class="space-y-2">

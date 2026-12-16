@@ -14,14 +14,14 @@ class VersionController extends BaseController
     public function index(Request $request)
     {
         return response()->view("LaravelVersioning::version", [
-            "versions" => VersionFileService::getVersionsNewestFirst(),
+            "versions" => VersionFileService::getPublishedVersionsNewestFirst(),
             "type" => VersionFileService::listView(),
         ]);
     }
 
     public function show(Request $request, $version)
     {
-        $json = VersionFileService::findVersion($version);
+        $json = VersionFileService::findPublishedVersion($version);
         if (is_null($json)) abort(404, "Not Found");
         return response()->view("LaravelVersioning::version-show", [
             "version" => $json,
