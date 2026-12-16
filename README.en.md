@@ -12,6 +12,8 @@ No database and no admin-panel framework required: write release notes with an i
 - **No database** : notes are stored in `version.json` (plus `versions/*.json`). No migrations, and the history lives in Git
 - **Structured fields** : new features, changes, removals, notices, security, future plans and more, recorded as separate 12 fields
 - **Interactive CLI** : `versioning:make` generates a note, including automatic major / minor / patch version bumping
+- **Markdown support** : use bold, links, images and other Markdown in every field (see [Markdown](#markdown))
+- **Drafts and scheduled publishing** : hide versions from general users until published with `draft` / `publishAt` (see [Drafts and scheduled publishing](#drafts-and-scheduled-publishing))
 - **Multilingual** : the UI ships in English and Japanese (publish the language files to add or change languages)
 - **Customizable** : hide fields with `except`, switch the list view, override views, language files and middleware
 - **GitHub Actions integration** : creates a tagged GitHub Release when `version.json` changes (optional)
@@ -124,6 +126,21 @@ php artisan versioning:make
 | security        | N | Security-related information (bulleted list). |
 | futurePlans     | N | Planned future changes (bulleted list). |
 | note            | N | Additional notes (bulleted list). |
+| draft           | N | `true` saves the version as a draft (hidden from general users). |
+| publishAt       | N | Publish date/time (e.g. `2026/05/05 10:30`). Hidden until then. |
+
+#### Drafts and scheduled publishing
+
+Control visibility per version. The keys are stored in `versions/{version}.json` (or the entry in `version.json`).
+
+- `draft` (bool, default `false`): hidden while `true`.
+- `publishAt` (date/time, e.g. `2026/05/05 10:30`): hidden until that time, interpreted in `config('app.timezone')`.
+- If neither is set the version is public (existing data keeps working). `draft: true` wins over `publishAt`.
+- It is independent of `releaseDate`; a future `releaseDate` alone does not schedule a version.
+- Hidden versions do not appear in `/version`, and `/version/{version}` returns 404. They appear automatically once the time is reached.
+- In the local editor (`/versioning/editor`) drafts and scheduled versions are still listed and previewable, and the publish settings can be changed on the edit screen.
+- `versioning:make` asks whether to save as a draft and for the publish time (leave empty to publish immediately). Add `draft` / `publishAt` to `except` to skip these questions and inputs.
+- These keys are not displayed on the pages.
 
 ### `version.json` format
 
@@ -186,6 +203,14 @@ To use it elsewhere, replace `editor_web_middleware` in the config with your own
 ],
 ```
 
+## Markdown
+
+Markdown can be used in every field (`description`, `newFeatures`, ...). Each bullet supports inline syntax (bold, italic, `code`, links, images); `note` also supports block syntax such as paragraphs and lists.
+
+- Raw HTML is stripped and dangerous links such as `javascript:` are neutralized (`league/commonmark`, bundled with Laravel).
+- Existing plain-text data is displayed as before.
+- Set `markdown` to `false` in `config/versioning.php` to render everything as plain text (default `true`).
+
 ## Configuration
 
 Publish the config, views and language files to customize them.
@@ -198,7 +223,7 @@ php artisan vendor:publish --tag=LaravelVersioning-lang
 
 | Published to | Contents |
 | --- | --- |
-| `config/versioning.php` | Middleware, hidden keys (`except`), list view (`list_view`), editor prefix |
+| `config/versioning.php` | Middleware, hidden keys (`except`), list view (`list_view`), editor prefix, Markdown on/off (`markdown`) |
 | `resources/views/vendor/LaravelVersioning` | Views |
 | `resources/lang/vendor/LaravelVersioning` | Language files (en / ja) |
 
@@ -215,7 +240,7 @@ Keys listed in `except` are not shown.
 
 ## GitHub Actions Release
 
-The `.github/workflows/release.yml` placed by `versioning:install` creates a GitHub Release tagged `v{version}` for the latest version when `version.json` is pushed to `main` or the workflow is run manually. After adding a release note, commit `version.json` and push it to `main`.
+The `.github/workflows/release.yml` placed by `versioning:install` creates a GitHub Release tagged `v{version}` for the latest version when `version.json` is pushed to `main` or the workflow is run manually. After adding a release note, commit `version.json` and push it to `main`. Drafts (`draft`) and versions before their `publishAt` are not released; the latest *published* version is used. The workflow also runs hourly and, once a scheduled time (UTC) has passed, creates the release for any version that has no tag yet.
 
 ## Contributing
 

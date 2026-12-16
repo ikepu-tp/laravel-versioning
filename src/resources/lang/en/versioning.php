@@ -27,4 +27,12 @@ return [
     "remove_row" => "Remove",
     "save" => "Save",
     "version_type" => "Version type",
+    "publication" => "Publication",
+    "draft" => "Draft (hidden)",
+    "publish at" => "Publish at",
+    "status" => "Status",
+    "state_published" => "Published",
+    "state_scheduled" => "Scheduled",
+    "state_draft" => "Draft",
+    "markdown_hint" => "Markdown supported: **bold**, *italic*, `code`, [link](https://example.com), ![image](url). Raw HTML is removed.",
 ];

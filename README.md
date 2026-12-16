@@ -12,6 +12,8 @@ Laravel アプリに **リリースノート（更新履歴）画面** を数分
 - **DB 不要** : リリースノートは `version.json`（と `versions/*.json`）に保存。マイグレーション不要で、Git で履歴管理できる
 - **構造化された項目** : 新機能・変更・削除・お知らせ・セキュリティ・今後の予定など 12 項目を区別して記録
 - **対話式 CLI** : `versioning:make` で、バージョン番号（major / minor / patch）の自動採番を含めてノートを生成
+- **Markdown 対応** : 各項目で太字・リンク・画像などの Markdown 記法が使える（[詳細](#markdown)）
+- **下書き・予約公開** : `draft` / `publishAt` で、公開前のバージョンを一般ユーザーに見せない（[詳細](#下書き予約公開)）
 - **多言語対応** : 画面は英語 / 日本語（言語ファイルを publish して追加・変更可能）
 - **カスタマイズ可能** : `except` による項目の非表示、一覧ビューの切替、ビュー・言語ファイル・ミドルウェアの差し替え
 - **GitHub Actions 連携** : `version.json` の更新を検知して、タグ付き GitHub Release を自動作成（任意）
@@ -124,6 +126,8 @@ php artisan versioning:make
 | security        | N | セキュリティに関する情報（箇条書き） |
 | futurePlans     | N | 今後の変更予定（箇条書き） |
 | note            | N | 補足（箇条書き） |
+| draft           | N | `true` で下書きとして保存（一般ユーザーには非表示） |
+| publishAt       | N | 公開日時（例 `2026/05/05 10:30`）。それまで非公開 |
 
 ### `version.json` の形式
 
@@ -162,6 +166,19 @@ php artisan versioning:make
 }
 ```
 
+#### 下書き・予約公開
+
+バージョンごとに公開状態を制御できます。キーは `versions/{version}.json`（または `version.json` 内のエントリ）に保存されます。
+
+- `draft`（bool、既定 `false`）: `true` の間は非公開。
+- `publishAt`（日時、例 `2026/05/05 10:30`）: この日時になるまで非公開。`config('app.timezone')` で解釈されます。
+- どちらも未指定なら公開扱いです（既存データはそのまま動作します）。`draft` が `true` なら `publishAt` に関わらず非公開です。
+- `releaseDate`（表示用のリリース日）とは独立しており、未来の `releaseDate` だけでは予約扱いになりません。
+- 非公開のバージョンは `/version` の一覧に出ず、`/version/{version}` は 404 になります。公開日時に到達すると自動で表示されます。
+- ローカル環境のエディタ（`/versioning/editor`）では、下書き・予約中も一覧に「下書き」「予約公開」として表示され、詳細（プレビュー）も確認できます。編集画面から公開設定を変更できます。
+- `versioning:make` は「下書きとして保存するか」「公開日時」を質問します（空のままなら即公開）。`config/versioning.php` の `except` に `draft` / `publishAt` を指定すると質問・入力欄を省略できます。
+- 公開関連キーは画面には表示されません。
+
 ### 4. リリースノートの表示
 
 [http://localhost/version](http://localhost/version)
@@ -186,6 +203,14 @@ php artisan versioning:make
 ],
 ```
 
+## Markdown
+
+各項目（`description`、`newFeatures` など）では Markdown が使えます。箇条書きの各行は行内記法（太字・斜体・`コード`・リンク・画像）、`note` は段落・リストなどのブロック記法も表示できます。
+
+- 生の HTML は除去され、`javascript:` などの危険なリンクは無効化されます（`league/commonmark`、Laravel 同梱）。
+- 記法を含まない既存の平文データは従来どおり表示されます。
+- `config/versioning.php` の `markdown` を `false` にすると、すべて平文として表示します（既定は `true`）。
+
 ## Configuration
 
 設定ファイル・ビュー・言語ファイルは publish してカスタマイズできます。
@@ -198,7 +223,7 @@ php artisan vendor:publish --tag=LaravelVersioning-lang
 
 | Publish先 | 内容 |
 | --- | --- |
-| `config/versioning.php` | ミドルウェア、非表示キー(`except`)、一覧ビュー(`list_view`)、エディタのプレフィックス |
+| `config/versioning.php` | ミドルウェア、非表示キー(`except`)、一覧ビュー(`list_view`)、エディタのプレフィックス、Markdown の有効/無効(`markdown`) |
 | `resources/views/vendor/LaravelVersioning` | ビュー |
 | `resources/lang/vendor/LaravelVersioning` | 言語ファイル (en / ja) |
 
@@ -215,7 +240,7 @@ php artisan vendor:publish --tag=LaravelVersioning-lang
 
 ## GitHub Actions Release
 
-`versioning:install` が配置する `.github/workflows/release.yml` は、`main` ブランチで `version.json` が更新（push）されるか手動実行されると、最新バージョンのタグ `v{version}` で GitHub Release を作成します。リリースノートの追加後に `version.json` をコミットして `main` へ push してください。
+`versioning:install` が配置する `.github/workflows/release.yml` は、`main` ブランチで `version.json` が更新（push）されるか手動実行されると、最新バージョンのタグ `v{version}` で GitHub Release を作成します。リリースノートの追加後に `version.json` をコミットして `main` へ push してください。下書き（`draft`）や公開日時前（`publishAt`）のバージョンはリリース対象外で、最新の「公開済み」バージョンが対象です。ワークフローは毎時実行され、予約公開の時刻（UTC）を過ぎると、まだタグのないバージョンのリリースを作成します。
 
 ## Contributing
 

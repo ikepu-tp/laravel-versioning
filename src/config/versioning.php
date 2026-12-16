@@ -43,6 +43,8 @@ return [
         //"security",
         //"futurePlans",
         //"note",
+        //"draft",
+        //"publishAt",
     ],
 
     /**
@@ -53,6 +55,16 @@ return [
      */
     "list_view" => "version-list",
     //"list_view"=>"version-with-detail",
+
+    /**
+     * ----------------------------------------------------------------
+     * Markdown
+     * ----------------------------------------------------------------
+     * Render Markdown in each item (raw HTML is always stripped and
+     * unsafe links such as "javascript:" are disabled).
+     * Set false to show items as plain text.
+     */
+    "markdown" => true,
 
     /**
      * ----------------------------------------------------------------

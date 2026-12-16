@@ -2,7 +2,9 @@
 
 namespace ikepu_tp\LaravelVersioning\app\Services;
 
+use Carbon\Carbon;
 use Exception;
+use Throwable;
 
 class VersionFileService extends Service
 {
@@ -43,6 +45,87 @@ class VersionFileService extends Service
             }
         }
         return null;
+    }
+
+    /**
+     * Resolve a `version.json` entry into the full release note
+     * (entries may only hold a `path` to `versions/{version}.json`).
+     *
+     * @return array<string, mixed>
+     */
+    public static function resolveEntry(array $entry): array
+    {
+        if (isset($entry["path"])) {
+            try {
+                return self::getJson(base_path($entry["path"]));
+            } catch (Exception $e) {
+                return $entry;
+            }
+        }
+        return $entry;
+    }
+
+    /**
+     * Is the release note visible to general users?
+     * Not published when `draft` is true or `publishAt` is still in the future.
+     * Notes without these keys are published (backward compatible).
+     * `publishAt` is interpreted in `config('app.timezone')`.
+     */
+    public static function isPublished(array $note, ?Carbon $now = null): bool
+    {
+        return self::publishState($note, $now) === "published";
+    }
+
+    /**
+     * @return "published"|"scheduled"|"draft"
+     */
+    public static function publishState(array $note, ?Carbon $now = null): string
+    {
+        if (filter_var($note["draft"] ?? false, FILTER_VALIDATE_BOOLEAN)) return "draft";
+
+        $publishAt = $note["publishAt"] ?? null;
+        if ($publishAt === null || $publishAt === "") return "published";
+
+        $tz = config("app.timezone", "UTC");
+        try {
+            $at = Carbon::parse($publishAt, $tz);
+        } catch (Throwable $e) {
+            return "published";
+        }
+        $now = ($now ?? Carbon::now($tz));
+        return $at->greaterThan($now) ? "scheduled" : "published";
+    }
+
+    /**
+     * Published release notes (full notes), newest first.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function getPublishedVersionsNewestFirst(): array
+    {
+        $notes = array_map(fn($entry) => self::resolveEntry($entry), self::getVersionsNewestFirst());
+        return array_values(array_filter($notes, fn($note) => self::isPublished($note)));
+    }
+
+    /**
+     * Latest published release note, or null.
+     *
+     * @return array<string, mixed>|null
+     */
+    public static function getLatestPublishedVersion(): ?array
+    {
+        return self::getPublishedVersionsNewestFirst()[0] ?? null;
+    }
+
+    /**
+     * Like `findVersion()`, but null for drafts and scheduled versions.
+     *
+     * @return array<string, mixed>|null
+     */
+    public static function findPublishedVersion(string $version): ?array
+    {
+        $json = self::findVersion($version);
+        return ($json !== null && self::isPublished($json)) ? $json : null;
     }
 
     /**

@@ -3,6 +3,7 @@
 namespace ikepu_tp\LaravelVersioning\app\Http\Controllers;
 
 use Illuminate\Http\Request;
+use ikepu_tp\LaravelVersioning\app\Http\Requests\ReleaseNoteRequest;
 use App\Http\Controllers\Controller as BaseController;
 use ikepu_tp\LaravelVersioning\app\Services\MakeFileService;
 use ikepu_tp\LaravelVersioning\app\Services\ReleaseNoteFormatter;
@@ -32,7 +33,7 @@ class EditorController extends BaseController
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(ReleaseNoteRequest $request)
     {
         $makeFileService = $this->buildReleaseNote($request, $request->input("version", ""));
         $makeFileService->generateVersion($request->input("version_type", "patch"));
@@ -74,7 +75,7 @@ class EditorController extends BaseController
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $version)
+    public function update(ReleaseNoteRequest $request, string $version)
     {
         $this->buildReleaseNote($request, $version)->update();
         return back()->with("add", $request->input("add", []));
@@ -105,6 +106,8 @@ class EditorController extends BaseController
             $request->input("security"),
             $request->input("futurePlans", $request->input("future")),
             $request->input("note"),
+            $request->boolean("draft"),
+            $request->input("publishAt"),
         );
         return $makeFileService;
     }
