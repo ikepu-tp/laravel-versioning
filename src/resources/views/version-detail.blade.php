@@ -105,5 +105,6 @@
   @include('LaravelVersioning::descriptions', [
       'title' => 'note',
       'items' => $version['note'],
+      'block' => true,
   ])
 </div>

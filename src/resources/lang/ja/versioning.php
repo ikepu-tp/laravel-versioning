@@ -34,4 +34,5 @@ return [
     "state_published" => "公開中",
     "state_scheduled" => "予約公開",
     "state_draft" => "下書き",
+    "markdown_hint" => "Markdown記法が使えます: **太字**, *斜体*, `コード`, [リンク](https://example.com), ![画像](url)。生のHTMLは除去されます。",
 ];

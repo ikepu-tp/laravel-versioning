@@ -34,4 +34,5 @@ return [
     "state_published" => "Published",
     "state_scheduled" => "Scheduled",
     "state_draft" => "Draft",
+    "markdown_hint" => "Markdown supported: **bold**, *italic*, `code`, [link](https://example.com), ![image](url). Raw HTML is removed.",
 ];

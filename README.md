@@ -100,6 +100,14 @@ When creating release notes, the following information will be recorded using an
 ],
 ```
 
+## Markdown
+
+各項目（`description`、`newFeatures` など）では Markdown が使えます。箇条書きの各行は行内記法（太字・斜体・`コード`・リンク・画像）、`note` は段落・リストなどのブロック記法も表示できます。
+
+- 生の HTML は除去され、`javascript:` などの危険なリンクは無効化されます（`league/commonmark`、Laravel 同梱）。
+- 記法を含まない既存の平文データは従来どおり表示されます。
+- `config/versioning.php` の `markdown` を `false` にすると、すべて平文として表示します（既定は `true`）。
+
 ## Configuration
 
 設定ファイル・ビュー・言語ファイルは publish してカスタマイズできます。
@@ -112,7 +120,7 @@ php artisan vendor:publish --tag=LaravelVersioning-lang
 
 | Publish先 | 内容 |
 | --- | --- |
-| `config/versioning.php` | ミドルウェア、非表示キー(`except`)、一覧ビュー(`list_view`)、エディタのプレフィックス |
+| `config/versioning.php` | ミドルウェア、非表示キー(`except`)、一覧ビュー(`list_view`)、エディタのプレフィックス、Markdown の有効/無効(`markdown`) |
 | `resources/views/vendor/LaravelVersioning` | ビュー |
 | `resources/lang/vendor/LaravelVersioning` | 言語ファイル (en / ja) |
 
