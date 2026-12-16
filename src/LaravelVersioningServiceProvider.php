@@ -2,6 +2,7 @@
 
 namespace ikepu_tp\LaravelVersioning;
 
+use ikepu_tp\LaravelVersioning\app\Console\Commands\ImportCommand;
 use ikepu_tp\LaravelVersioning\app\Console\Commands\InstallCommand;
 use ikepu_tp\LaravelVersioning\app\Console\Commands\MakeCommand;
 use Illuminate\Support\ServiceProvider;
@@ -29,6 +30,7 @@ class LaravelVersioningServiceProvider extends ServiceProvider
         $this->commands([
             InstallCommand::class,
             MakeCommand::class,
+            ImportCommand::class,
         ]);
     }
 
@@ -40,6 +42,10 @@ class LaravelVersioningServiceProvider extends ServiceProvider
 
         $this->publishView();
         $this->publishLang();
+        $this->publishes([
+            __DIR__ . '/database/migrations/create_versioning_release_notes_table.php.stub'
+                => database_path('migrations/' . date('Y_m_d_His') . '_create_versioning_release_notes_table.php'),
+        ], 'LaravelVersioning-migrations');
         $this->publishes([
             __DIR__ . '/config/versioning.php' => base_path('config/versioning.php'),
         ], 'LaravelVersioning-config');

@@ -4,6 +4,9 @@
 ])
 @extends('LaravelVersioning::layout')
 @section('content')
+  @if (config('versioning.storage') === 'database')
+    <div class="mb-4 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-800">{{ __('versioning::versioning.db_mode_notice') }}</div>
+  @endif
   <div class="mb-6 flex items-center justify-between gap-3">
     <h1 class="text-2xl font-bold">{{ __('versioning::versioning.editor') }}</h1>
     <a href="{{ route('version.editor.create') }}"

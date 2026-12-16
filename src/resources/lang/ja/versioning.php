@@ -18,6 +18,7 @@ return [
     "note" => "お知らせ",
     "history" => "バージョン履歴",
     "back" => "戻る",
+    "db_mode_notice" => "編集はローカルの version.json にのみ書き込まれます（DBモードでは公開ページは DB を参照します）。反映するには versioning:import を実行してください。",
     "editor" => "バージョンエディタ",
     "add_new" => "新規追加",
     "version" => "バージョン",

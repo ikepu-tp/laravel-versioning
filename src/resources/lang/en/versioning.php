@@ -18,6 +18,7 @@ return [
     "note" => "Note",
     "history" => "Version history",
     "back" => "Back",
+    "db_mode_notice" => "Edits are written to the local version.json only (public pages read from the DB in database mode). Run versioning:import to apply them.",
     "editor" => "Version editor",
     "add_new" => "New version",
     "version" => "Version",
