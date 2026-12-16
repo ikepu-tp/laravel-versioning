@@ -18,13 +18,13 @@ jobs:
       contents: write
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
         with:
           ref: main
 
-      - uses: actions/setup-node@v3
+      - uses: actions/setup-node@v4
         with:
-          node-version: 18
+          node-version: 22
 
       - name: set version
         run: node -p -e 'const version=require("./version.json");`RELEASED_VERSION=v${version["version"]}`' >> $GITHUB_ENV

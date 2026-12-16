@@ -65,6 +65,25 @@ class EditorTest extends TestCase
         $this->assertSame(["edited"], VersionFileService::getJson(base_path('versions/1.0.0.json'))["note"]);
     }
 
+    public function test_store_rejects_invalid_input(): void
+    {
+        $this->post('/versioning/editor', [
+            "version_type" => "huge",
+            "releaseDate" => "not a date",
+            "publishAt" => "not a date",
+            "url" => ["not a url"],
+            "description" => "not an array",
+        ])->assertSessionHasErrors(["version_type", "releaseDate", "publishAt", "url.0", "description"]);
+
+        $this->assertCount(1, VersionFileService::getVersions());
+    }
+
+    public function test_update_rejects_invalid_input_and_keeps_file(): void
+    {
+        $this->put('/versioning/editor/1.0.0', ["draft" => "maybe", "authors" => [["email" => "nope"]]])
+            ->assertSessionHasErrors(["draft", "authors.0.email"]);
+    }
+
     public function test_edit_unknown_version_is_404(): void
     {
         $this->get('/versioning/editor/9.9.9/edit')->assertNotFound();
