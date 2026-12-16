@@ -233,6 +233,31 @@ php artisan versioning:import
 - 記法を含まない既存の平文データは従来どおり表示されます。
 - `config/versioning.php` の `markdown` を `false` にすると、すべて平文として表示します（既定は `true`）。
 
+## API
+
+リリースノートを JSON で取得する読み取り専用 API を提供します（下書き・予約公開前のバージョンは含まれません）。
+
+| メソッド | パス | 内容 |
+| --- | --- | --- |
+| GET | `/api/version` | 一覧（新しい順）。`?per_page=`（既定15・最大100）、`?page=` |
+| GET | `/api/version/latest` | 最新の公開済みバージョン |
+| GET | `/api/version/{version}` | 指定バージョンの詳細 |
+
+```json
+{
+  "data": [{ "version": "1.1.0", "releaseDate": "2026/01/01", "description": ["..."], "authors": [], "url": [], "newFeatures": [] }],
+  "links": { "first": "...", "last": "...", "prev": null, "next": "..." },
+  "meta": { "current_page": 1, "per_page": 15, "total": 3, "last_page": 1 }
+}
+```
+
+- 詳細・`latest` は `{ "data": { ... } }` を返し、存在しない場合は `404 {"message": "Not Found"}` です。
+- キー名は `version.json` と同じです。`authors` / `url` / 各リスト項目は常に配列で返ります。`except` で指定した項目は含まれません。
+- 設定: `api_enabled`（既定 `true`）、`api_prefix`（既定 `api/version`）、`api_middleware`、`api_cache_max_age`。
+- キャッシュ: 成功レスポンスに `Cache-Control: public, max-age={api_cache_max_age}`（既定60秒）と `ETag` を付与し、`If-None-Match` が一致すれば `304` を返します。`api_cache_max_age` を `null` にすると無効です。
+- CORS: 他サイトから呼ぶ場合はアプリ側の `config/cors.php` の `paths` に `api/version/*` などを追加してください。
+- 編集用 API（`editor_api_middleware`）は将来用の予約で、今回は提供しません。
+
 ## Configuration
 
 設定ファイル・ビュー・言語ファイルは publish してカスタマイズできます。
@@ -245,7 +270,7 @@ php artisan vendor:publish --tag=LaravelVersioning-lang
 
 | Publish先 | 内容 |
 | --- | --- |
-| `config/versioning.php` | ミドルウェア、非表示キー(`except`)、一覧ビュー(`list_view`)、エディタのプレフィックス、Markdown の有効/無効(`markdown`) |
+| `config/versioning.php` | ミドルウェア、非表示キー(`except`)、一覧ビュー(`list_view`)、エディタのプレフィックス、Markdown の有効/無効(`markdown`)、API(`api_enabled` `api_prefix` `api_cache_max_age`) |
 | `resources/views/vendor/LaravelVersioning` | ビュー |
 | `resources/lang/vendor/LaravelVersioning` | 言語ファイル (en / ja) |
 

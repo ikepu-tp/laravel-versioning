@@ -19,6 +19,3 @@ Route::group([
     if (!App::isLocal()) return;
     Route::resource("editor", EditorController::class)->names("version.editor");
 });
-
-// NOTE: API routes are not provided yet.
-// `api_middleware` / `editor_api_middleware` in config are reserved for future use.

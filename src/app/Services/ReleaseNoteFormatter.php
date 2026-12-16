@@ -38,6 +38,41 @@ class ReleaseNoteFormatter extends Service
             $json["publishAt"] = null;
         }
 
+        $json = self::normalize($json);
+
+        foreach ($add as $key => $count) {
+            if ($count === 0) continue;
+            for ($i = 0; $i < $count; ++$i) {
+                $json[$key][] = $key === "authors"
+                    ? ["name" => "", "homepage" => "", "email" => ""]
+                    : "";
+            }
+        }
+
+        return $json;
+    }
+
+    /**
+     * Normalize a stored release note for the API: same shape as `version.json`
+     * with `authors` / `url` / list keys always present as arrays.
+     *
+     * @param array<string, mixed> $json
+     * @return array<string, mixed>
+     */
+    public static function forApi(array $json): array
+    {
+        unset($json["path"]);
+        $json = self::normalize($json);
+        unset($json["Author"]);
+        return $json;
+    }
+
+    /**
+     * @param array<string, mixed> $json
+     * @return array<string, mixed>
+     */
+    private static function normalize(array $json): array
+    {
         if (isset($json["Author"])) $json["authors"] = $json["Author"];
         $authors = $json["authors"] ?? null;
         if (is_string($authors)) $authors = [["name" => $authors]];
@@ -49,15 +84,6 @@ class ReleaseNoteFormatter extends Service
 
         foreach (self::LIST_KEYS as $key) {
             $json[$key] = $json[$key] ?? [];
-        }
-
-        foreach ($add as $key => $count) {
-            if ($count === 0) continue;
-            for ($i = 0; $i < $count; ++$i) {
-                $json[$key][] = $key === "authors"
-                    ? ["name" => "", "homepage" => "", "email" => ""]
-                    : "";
-            }
         }
 
         return $json;
