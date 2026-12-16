@@ -1,9 +1,15 @@
 {
   "name": "ikepu-tp/laravel-versioning",
-  "description": "Generate and display release notes for Laravel applications from a version.json file.",
+  "description": "Release notes (changelog) page for Laravel apps: write notes via CLI or browser editor, stored in version.json, shown to end users at /version. No database required.",
   "type": "library",
   "keywords": [
-    "laravel"
+    "laravel",
+    "release-notes",
+    "changelog",
+    "versioning",
+    "version",
+    "release",
+    "laravel-package"
   ],
   "homepage": "https://ikepu-tp.com",
   "support": {

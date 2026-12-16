@@ -1,21 +1,90 @@
 # Laravel Versioning
 
+[English](./README.en.md) | 日本語
+
+Laravel アプリに **リリースノート（更新履歴）画面** を数分で追加するパッケージです。
+データベースも管理画面フレームワークも不要。対話式コマンドかブラウザのエディタでリリースノートを書くと、エンドユーザー向けの `/version` 画面にそのまま表示されます。
+
 ## Features
 
-- Generate release notes using interactive command-line interface.
-- Automatic release and tagging if using GitHub.
+- **エンドユーザー向けの画面が標準付属** : `/version`（一覧）と `/version/{version}`（詳細）を自動で提供
+- **ブラウザエディタ** : `/versioning/editor` でリリースノートを作成・編集（既定は `local` 環境のみ）
+- **DB 不要** : リリースノートは `version.json`（と `versions/*.json`）に保存。マイグレーション不要で、Git で履歴管理できる
+- **構造化された項目** : 新機能・変更・削除・お知らせ・セキュリティ・今後の予定など 12 項目を区別して記録
+- **対話式 CLI** : `versioning:make` で、バージョン番号（major / minor / patch）の自動採番を含めてノートを生成
+- **Markdown 対応** : 各項目で太字・リンク・画像などの Markdown 記法が使える（[詳細](#markdown)）
+- **下書き・予約公開** : `draft` / `publishAt` で、公開前のバージョンを一般ユーザーに見せない（[詳細](#下書き予約公開)）
+- **多言語対応** : 画面は英語 / 日本語（言語ファイルを publish して追加・変更可能）
+- **カスタマイズ可能** : `except` による項目の非表示、一覧ビューの切替、ビュー・言語ファイル・ミドルウェアの差し替え
+- **GitHub Actions 連携** : `version.json` の更新を検知して、タグ付き GitHub Release を自動作成（任意）
+- **Laravel 11 / 12 / 13 対応**
 
-## How to use
+## なぜ Laravel Versioning か
 
-### 1. **Installation**
+| | |
+| --- | --- |
+| **DB 不要** | テーブルやマイグレーションを増やさず、JSON ファイルだけで運用できます。 |
+| **Filament 等の管理画面フレームワーク不要** | 追加の依存なしで、Laravel 標準の Blade ビューで動きます。 |
+| **構造化された 12 項目** | 「新機能」「変更点」「削除」「重要なお知らせ」「セキュリティ」などを分けて書けるので、読み手が必要な情報だけ拾えます。 |
+| **エンドユーザー向け画面が標準付属** | 開発者向けの CHANGELOG ではなく、アプリの利用者に見せるリリースノート画面がそのまま手に入ります。 |
+
+## クイックスタート
+
+要件: PHP 8.2 以上、Laravel 11 / 12 / 13（[対応バージョン](#対応バージョン)参照）
+
+```bash
+# 1. インストール
+composer require ikepu-tp/laravel-versioning
+
+# 2. 初期ファイルを配置 (version.json / versions/ / GitHub Actions ワークフロー)
+php artisan versioning:install
+
+# 3. リリースノートを対話式で作成
+php artisan versioning:make
+```
+
+4. アプリを起動して `http://localhost/version` を開くと、リリースノートの一覧が表示されます（`http://localhost` は自分のドメインに読み替えてください）。
+
+### 画面イメージ
+
+| 一覧 (`/version`) | 詳細 (`/version/{version}`) |
+| --- | --- |
+| ![一覧](./docs/images/list.png) | ![詳細](./docs/images/detail.png) |
+
+| エディタ (`/versioning/editor`) |
+| --- |
+| ![エディタ](./docs/images/editor.png) |
+
+## 対応バージョン
+
+| Laravel | PHP |
+| --- | --- |
+| 11.x | 8.2 以上 |
+| 12.x | 8.2 以上 |
+| 13.x | 8.3 以上 |
+
+CI では PHP 8.2 / 8.3 / 8.4 でテストしています。
+
+## 他のリリースノート系パッケージとの違い
+
+| | Laravel Versioning | Filament 系のリリースノート/お知らせ プラグイン | 汎用 CHANGELOG ジェネレータ |
+| --- | --- | --- | --- |
+| 保存先 | JSON ファイル（DB 不要） | データベース | Markdown ファイル |
+| 管理画面フレームワーク | 不要 | Filament が必要 | 不要 |
+| エンドユーザー向けの表示画面 | 標準付属 | 実装が必要なことが多い | なし（ファイルを出力するのみ） |
+| 構造化された項目 | あり（12 項目） | 実装による | 基本は自由記述 |
+
+比較は一般的な傾向をまとめたもので、個別のパッケージの仕様は各リポジトリでご確認ください。
+
+## 使い方
+
+### 1. インストール
 
 ```bash
 composer require ikepu-tp/laravel-versioning
 ```
 
-要件: PHP 8.2 以上、Laravel 11 / 12 / 13(Laravel 13 は PHP 8.3 以上が必要)。
-
-### 2. **Installation Command**
+### 2. 初期ファイルの配置
 
 ```bash
 php artisan versioning:install
@@ -23,11 +92,11 @@ php artisan versioning:install
 
 次のファイルがプロジェクトにコピーされます（既存の場合は上書き確認あり）。
 
-- `version.json` : リリースノートの保存先
+- `version.json` : リリースノートの索引
 - `.github/workflows/release.yml` : GitHub Actions のリリース用ワークフロー
 - `versions/` ディレクトリも作成されます。
 
-### 3. **Create Release Notes**
+### 3. リリースノートの作成
 
 ```bash
 php artisan versioning:make
@@ -40,28 +109,62 @@ php artisan versioning:make
 | --M  / --minor         | Perform a minor version upgrade.                      |
 | --P  / --patch         | Perform a patch version upgrade.                      |
 
-#### Descriptions
+#### 記録される項目
 
-When creating release notes, the following information will be recorded using an interactive command:
+| Key             | 必須 | 内容 |
+| --------------- | ---- | ---- |
+| version         | Y | リリースノートのバージョン |
+| releaseDate     | Y | リリース日 |
+| createdDate     | - | 作成日（自動設定） |
+| authors         | N | 作成者（name / homepage / email） |
+| url             | N | リリースノートに含めるリンク（箇条書き） |
+| description     | N | 変更内容の概要（箇条書き） |
+| newFeatures     | N | 新機能（箇条書き） |
+| changedFeatures | N | 変更された機能（箇条書き） |
+| deletedFeatures | N | 削除された機能（箇条書き） |
+| notice          | N | 利用者に伝えるべき重要な情報（箇条書き） |
+| security        | N | セキュリティに関する情報（箇条書き） |
+| futurePlans     | N | 今後の変更予定（箇条書き） |
+| note            | N | 補足（箇条書き） |
+| draft           | N | `true` で下書きとして保存（一般ユーザーには非表示） |
+| publishAt       | N | 公開日時（例 `2026/05/05 10:30`）。それまで非公開 |
 
-| Key             | Required (Y/N) | Description                                                      |
-| --------------- | -------------- | ---------------------------------------------------------------- |
-| version         | Y              | The version for which the release notes are being created.       |
-| releaseDate     | Y              | The release date.                                                |
-| Author          | N              | The name of the release note creator (bulleted list).            |
-| url             | N              | Links to include in the release notes.                           |
-| description     | N              | Concise descriptions of changes, etc. (bulleted list).           |
-| newFeatures     | N              | Descriptions of new features (bulleted list).                    |
-| changedFeatures | N              | Descriptions of changed features (bulleted list).                |
-| deletedFeatures | N              | Descriptions of deleted features (bulleted list).                |
-| notice          | N              | Important information to convey to users (bulleted list).        |
-| security        | N              | Security-related information to convey to users (bulleted list). |
-| futurePlans     | N              | Plans for future changes (bulleted list).                        |
-| note            | N              | Additional notes.                                                |
-| draft           | N              | `true` saves the version as a draft (hidden from general users). |
-| publishAt       | N              | Publish date/time (e.g. `2026/05/05 10:30`). Hidden until then.  |
+### `version.json` の形式
 
-リリースノートは `version.json` に追記されます（データベースは使用しません）。
+`version.json` は各バージョンの索引で、実際の内容は `versions/{version}.json` に保存されます。
+
+```jsonc
+// version.json
+[
+  { "version": "1.0.0", "path": "versions/1.0.0.json" },
+  { "version": "1.1.0", "path": "versions/1.1.0.json" }
+]
+```
+
+```jsonc
+// versions/1.1.0.json（全キーの例）
+{
+  "version": "1.1.0",
+  "releaseDate": "2026/12/15",
+  "createdDate": "2026/12/15",
+  "authors": {
+    "1": {
+      "name": "ikepu-tp",
+      "homepage": "https://ikepu-tp.com",
+      "email": "program@ikepu-tp.com"
+    }
+  },
+  "url": ["https://github.com/ikepu-tp/laravel-versioning"],
+  "description": ["検索機能を改善しました。"],
+  "newFeatures": ["ダークモードに対応しました。"],
+  "changedFeatures": ["一覧の表示順を新しい順に変更しました。"],
+  "deletedFeatures": ["旧ダッシュボードを廃止しました。"],
+  "notice": ["メンテナンスのため 12/20 02:00〜04:00 は利用できません。"],
+  "security": ["依存ライブラリの脆弱性を修正しました。"],
+  "futurePlans": ["次回は通知機能の追加を予定しています。"],
+  "note": ["ご意見はお問い合わせフォームからお寄せください。"]
+}
+```
 
 #### 下書き・予約公開
 
@@ -76,15 +179,15 @@ When creating release notes, the following information will be recorded using an
 - `versioning:make` は「下書きとして保存するか」「公開日時」を質問します（空のままなら即公開）。`config/versioning.php` の `except` に `draft` / `publishAt` を指定すると質問・入力欄を省略できます。
 - 公開関連キーは画面には表示されません。
 
-### 4. **View Release Notes**
+### 4. リリースノートの表示
 
 [http://localhost/version](http://localhost/version)
-*Please replace `http://localhost` with your own domain.
+*`http://localhost` は自分のドメインに読み替えてください。
 
 - `/version` : リリースノート一覧
 - `/version/{version}` : 各バージョンの詳細
 
-### 5. **Editor**
+### 5. エディタ
 
 `/versioning/editor` でブラウザからリリースノートを編集できます（プレフィックスは `editor_prefix` で変更可能）。
 
@@ -126,73 +229,23 @@ php artisan vendor:publish --tag=LaravelVersioning-lang
 
 `list_view` は `version-list` または `version-with-detail` を指定できます。
 
+`except` に項目名を指定すると、その項目を画面に表示しません。
+
+```php
+"except" => [
+    "authors",
+    "futurePlans",
+],
+```
+
 ## GitHub Actions Release
 
 `versioning:install` が配置する `.github/workflows/release.yml` は、`main` ブランチで `version.json` が更新（push）されるか手動実行されると、最新バージョンのタグ `v{version}` で GitHub Release を作成します。リリースノートの追加後に `version.json` をコミットして `main` へ push してください。下書き（`draft`）や公開日時前（`publishAt`）のバージョンはリリース対象外で、最新の「公開済み」バージョンが対象です。ワークフローは毎時実行され、予約公開の時刻（UTC）を過ぎると、まだタグのないバージョンのリリースを作成します。
 
 ## Contributing
 
-We welcome contributions to the project! You can get involved through the following ways:
-
-Issue: Use for bug reports, feature suggestions, and more.
-
-Pull Requests: We encourage code contributions for new features and bug fixes.
+Issue（バグ報告・機能提案など）や Pull Request を歓迎します。開発環境の構築方法は [CONTRIBUTING.md](./CONTRIBUTING.md) を参照してください。
 
 ## License
 
 See [LICENSE](./LICENSE).
-
-## 開発環境 (Docker / WSL + VSCode)
-
-PHP 8.2以上のDocker環境を用意しています(既定は PHP 8.3)。
-
-### Makefile を使う場合
-```sh
-make build     # イメージ作成(WSLのUID/GIDを自動反映)
-make install   # composer install
-make shell     # コンテナ内bash
-make php82     # PHP 8.2で確認(php83 / php84 も可)
-```
-
-### VSCode Dev Containers を使う場合
-WSL上でリポジトリを開き、`Dev Containers: Reopen in Container` を実行します。`composer install` が自動で走り、推奨拡張機能も入ります。
-初回のみ、UID/GIDが1000以外の場合は `.env.example` を `.env` にコピーして値を設定してください。
-
-> リポジトリはWSLのファイルシステム(`~/`配下)に置くと高速です(`/mnt/c`配下は避ける)。
-
-## Development
-
-手元で `/version` 画面と editor を確認しながら開発できます（[Orchestra Testbench](https://packages.tools/testbench) の workbench を使用）。
-
-```bash
-composer install
-composer serve        # http://localhost:8000/version
-```
-
-- 一覧: <http://localhost:8000/version>
-- Editor: <http://localhost:8000/versioning/editor> （`APP_ENV=local` は `testbench.yaml` で設定済みのため 404 になりません）
-- サンプルデータは `workbench/version.json`、editor で作成した `versions/*.json` は `workbench/versions/` に保存されます（`composer install` し直しても残ります）。
-- ポート 8000 が使用中の場合: `composer serve -- --port=8001`
-- テスト: `composer test`
-
-### Docker / Dev Containers
-
-```bash
-make serve            # コンテナ起動 → composer serve。ホストの http://localhost:8000/version を開く
-```
-
-ホスト側のポートを変える場合は `.env` の `APP_PORT` を変更してください。
-Dev Containers ではコンテナ内で `composer serve` を実行すると、ポート 8000 が自動で転送されます。
-
-### 開発用コマンド / Intelephense
-
-`composer install` 後に以下が使えます。
-
-| コマンド | 内容 |
-| --- | --- |
-| `composer format` / `composer lint` | Laravel Pint で整形 / 整形チェック |
-| `composer analyse` | Larastan(PHPStan level 5)で静的解析 |
-| `composer ide-helper` | `_ide_helper.php` / `.phpstorm.meta.php` を生成(Intelephense の補完強化。gitignore済み) |
-| `composer test` | テスト実行(テスト導入後) |
-
-VSCode では推奨拡張(`.vscode/extensions.json`)をインストールすると、`vendor/` の Laravel を Intelephense が認識します。
