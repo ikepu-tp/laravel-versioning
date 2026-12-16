@@ -9,7 +9,7 @@
   <title>{{ config('app.name', 'Laravel') }}</title>
 
   {{-- Precompiled Tailwind CSS served by the package (CSP friendly). Publish the views to use your own build. --}}
-  <link rel="stylesheet" href="{{ route('version.styles', ['v' => substr(md5_file(__DIR__ . '/../css/versioning.css'), 0, 8)]) }}">
+  <link rel="stylesheet" href="{{ \ikepu_tp\LaravelVersioning\app\Http\Controllers\VersionController::stylesUrl() }}">
 </head>
 
 <body class="min-h-screen bg-slate-50 text-slate-800 antialiased">
