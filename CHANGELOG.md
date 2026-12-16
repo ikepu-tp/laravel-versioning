@@ -30,10 +30,57 @@
 ### Removed
 - `deploy` コマンドを削除
 
-## [1.6.1]
+## [1.6.1] - 2024-10-27
 
-以前のバージョンの履歴は [GitHub Releases](https://github.com/ikepu-tp/laravel-versioning/releases) を参照してください。
+### Added
+- ミドルウェアを追加 (2024-02)
+
+### Changed
+- バージョン生成処理を更新 (2024-02)
+- `composer.json` を更新
+
+## [1.6.0] - 2023-11-08
+
+### Added
+- リリースを追加(設定・言語ファイル・バージョン種別・詳細表示の分割など、バージョン表示まわりを拡充)
+
+## [1.3.0] - 2023-11-08
+
+### Added
+- Bootstrap を導入し、バージョン表示画面を更新
+- 複数バージョンの管理と、作成者(authors)の記録に対応
+- バージョン情報(JSON)の取得・設定処理を更新
+
+## [1.2.0] - 2023-11-07
+
+### Added
+- `VersionFileService` を追加
+- バージョン表示画面を更新
+
+## [1.1.1] - 2023-11-03
+
+### Added
+- `deploy` コマンドを追加(2.0.0 で削除)
+- バージョン表示画面を更新
+
+## [1.0.1] - 2023-09-24
+
+### Added
+- 確認(confirm)処理を追加
+- 公開(publish)まわりを整備
+
+## [1.0.0] - 2023-09-24
+
+初回リリース。
+
+> 1.x の記載は GitHub Releases とコミット履歴をもとにしています。
 
 [2.1.0]: https://github.com/ikepu-tp/laravel-versioning/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/ikepu-tp/laravel-versioning/compare/v1.6.1...v2.0.0
-[1.6.1]: https://github.com/ikepu-tp/laravel-versioning/releases/tag/v1.6.1
+[1.6.1]: https://github.com/ikepu-tp/laravel-versioning/compare/v1.6.0...v1.6.1
+[1.6.0]: https://github.com/ikepu-tp/laravel-versioning/compare/v1.3.0...v1.6.0
+[1.3.0]: https://github.com/ikepu-tp/laravel-versioning/compare/v1.2.0...v1.3.0
+[1.2.0]: https://github.com/ikepu-tp/laravel-versioning/compare/v1.1.1...v1.2.0
+[1.1.1]: https://github.com/ikepu-tp/laravel-versioning/compare/v1.0.1...v1.1.1
+[1.0.1]: https://github.com/ikepu-tp/laravel-versioning/compare/v1.0.0...v1.0.1
+[1.0.0]: https://github.com/ikepu-tp/laravel-versioning/releases/tag/v1.0.0
