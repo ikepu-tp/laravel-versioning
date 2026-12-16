@@ -57,4 +57,18 @@ class VersionPageTest extends TestCase
         $this->get('/version')->assertOk();
         $this->get('/version/1.0.0')->assertNotFound();
     }
+
+    public function test_page_uses_bundled_stylesheet_not_cdn(): void
+    {
+        $this->get('/version')
+            ->assertOk()
+            ->assertDontSee('cdn.tailwindcss.com')
+            ->assertSee('/version/assets/versioning.css', false);
+    }
+
+    public function test_stylesheet_is_served(): void
+    {
+        $res = $this->get('/version/assets/versioning.css')->assertOk();
+        $this->assertStringContainsString('text/css', $res->headers->get('Content-Type'));
+    }
 }

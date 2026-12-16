@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Route;
 Route::group([
     "middleware" => config("versioning.web_middleware", []),
 ], function () {
+    Route::get("version/assets/versioning.css", [VersionController::class, "styles"])->name("version.styles");
     Route::get("version", [VersionController::class, "index"])->name("version.index");
     Route::get("version/{version}", [VersionController::class, "show"])->name("version.show");
 });

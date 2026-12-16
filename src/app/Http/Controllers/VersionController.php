@@ -27,4 +27,17 @@ class VersionController extends BaseController
             "version" => $json,
         ]);
     }
+
+    /**
+     * Precompiled stylesheet shipped with the package.
+     * Served from the same origin so it works under a strict Content-Security-Policy
+     * (the Tailwind Play CDN script is blocked by `script-src 'self'`).
+     */
+    public function styles()
+    {
+        return response()->file(__DIR__ . "/../../../resources/css/versioning.css", [
+            "Content-Type" => "text/css; charset=utf-8",
+            "Cache-Control" => "public, max-age=31536000, immutable",
+        ]);
+    }
 }
