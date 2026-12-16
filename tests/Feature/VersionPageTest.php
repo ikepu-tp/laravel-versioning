@@ -49,4 +49,12 @@ class VersionPageTest extends TestCase
     {
         $this->get('/version/9.9.9')->assertNotFound();
     }
+
+    public function test_index_renders_empty_when_version_json_is_missing(): void
+    {
+        unlink(base_path('version.json'));
+
+        $this->get('/version')->assertOk();
+        $this->get('/version/1.0.0')->assertNotFound();
+    }
 }
