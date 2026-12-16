@@ -9,7 +9,7 @@ Laravel アプリに **リリースノート（更新履歴）画面** を数分
 
 - **エンドユーザー向けの画面が標準付属** : `/version`（一覧）と `/version/{version}`（詳細）を自動で提供
 - **ブラウザエディタ** : `/versioning/editor` でリリースノートを作成・編集（既定は `local` 環境のみ）
-- **DB 不要** : リリースノートは `version.json`（と `versions/*.json`）に保存。マイグレーション不要で、Git で履歴管理できる
+- **DB 不要** : リリースノートは `version.json`（と `versions/*.json`）に保存。マイグレーション不要で、Git で履歴管理できる（本番用の DB キャッシュは任意）
 - **構造化された項目** : 新機能・変更・削除・お知らせ・セキュリティ・今後の予定など 12 項目を区別して記録
 - **対話式 CLI** : `versioning:make` で、バージョン番号（major / minor / patch）の自動採番を含めてノートを生成
 - **Markdown 対応** : 各項目で太字・リンク・画像などの Markdown 記法が使える（[詳細](#markdown)）
@@ -202,6 +202,28 @@ php artisan versioning:make
     "can:edit-release-notes", // 任意の認可
 ],
 ```
+
+## 本番での表示を高速化する（DB キャッシュ・任意）
+
+履歴は `version.json` をローカルで編集して Git で管理し、本番では **読み取り専用のキャッシュ** として DB テーブルに取り込めます（既定はオフ＝ファイルを直接読みます）。
+
+```bash
+# 1. マイグレーションを公開して実行（テーブルは自動作成されません）
+php artisan vendor:publish --tag=LaravelVersioning-migrations
+php artisan migrate
+
+# 2. config/versioning.php で有効化（または .env に VERSIONING_STORAGE=database）
+#    "storage" => "database"
+
+# 3. version.json の内容を DB に取り込む（何度実行しても同じ結果。毎回全件置き換え）
+php artisan versioning:import
+```
+
+- `versioning:import` はデプロイフック（`migrate` の後）に組み込めます。`--if-empty` を付けるとテーブルが空のときだけ取り込みます。
+- DB モードでテーブルが空の場合は、最初のアクセス時に `version.json` から自動で取り込みます。テーブルが未作成の場合はファイルを読むため、画面は壊れません。
+- `/version` と `/version/{version}` は DB から表示します（下書き・予約公開の判定も従来どおり）。
+- エディタ（`/versioning/editor`）と `versioning:make` は常に **ファイルにのみ** 書き込みます。DB への反映は `versioning:import` で行ってください。
+- テーブル名・接続は `database.table` / `database.connection`（`VERSIONING_DB_CONNECTION`）で変更できます。
 
 ## Markdown
 

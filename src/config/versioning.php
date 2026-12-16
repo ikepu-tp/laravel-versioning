@@ -84,6 +84,23 @@ return [
 
     /**
      * ----------------------------------------------------------------
+     * Storage (read side of the public pages)
+     * ----------------------------------------------------------------
+     * "file"     : read version.json / versions/*.json (default).
+     * "database" : read a DB table as a read-only cache for faster loading.
+     *              version.json is still the source of truth (edit it locally and
+     *              commit it); fill the table with `php artisan versioning:import`.
+     *              If the table is not migrated yet, files are used instead.
+     * The editor always writes to the files only.
+     */
+    "storage" => env("VERSIONING_STORAGE", "file"),
+    "database" => [
+        "connection" => env("VERSIONING_DB_CONNECTION"), // null = default connection
+        "table" => "versioning_release_notes",
+    ],
+
+    /**
+     * ----------------------------------------------------------------
      * Prefix on Editor Pages
      * ----------------------------------------------------------------
      */

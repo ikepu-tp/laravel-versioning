@@ -103,7 +103,7 @@ class VersionFileService extends Service
      */
     public static function getPublishedVersionsNewestFirst(): array
     {
-        $notes = array_map(fn($entry) => self::resolveEntry($entry), self::getVersionsNewestFirst());
+        $notes = self::getResolvedNewestFirst();
         return array_values(array_filter($notes, fn($note) => self::isPublished($note)));
     }
 
@@ -124,8 +124,39 @@ class VersionFileService extends Service
      */
     public static function findPublishedVersion(string $version): ?array
     {
-        $json = self::findVersion($version);
+        $json = self::findStoredVersion($version);
         return ($json !== null && self::isPublished($json)) ? $json : null;
+    }
+
+    /**
+     * Full release notes for display, newest first.
+     * Reads the DB cache when `versioning.storage` is "database" and the table is usable,
+     * otherwise `version.json`.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    protected static function getResolvedNewestFirst(): array
+    {
+        if (ReleaseNoteStore::enabled() && ($notes = ReleaseNoteStore::all()) !== null) {
+            return array_reverse($notes);
+        }
+        return array_map(fn($entry) => self::resolveEntry($entry), self::getVersionsNewestFirst());
+    }
+
+    /**
+     * Find a note on the read path (DB cache in database mode, falling back to files).
+     *
+     * @return array<string, mixed>|null
+     */
+    protected static function findStoredVersion(string $version): ?array
+    {
+        if (ReleaseNoteStore::enabled() && ($notes = ReleaseNoteStore::all()) !== null) {
+            foreach ($notes as $note) {
+                if (($note["version"] ?? null) === $version) return $note;
+            }
+            return null;
+        }
+        return self::findVersion($version);
     }
 
     /**

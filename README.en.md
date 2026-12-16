@@ -203,6 +203,28 @@ To use it elsewhere, replace `editor_web_middleware` in the config with your own
 ],
 ```
 
+## Faster production reads (DB cache, optional)
+
+Keep authoring release notes in `version.json` locally and track it in Git. In production you can load them into a DB table that is used as a **read-only cache** (off by default: files are read directly).
+
+```bash
+# 1. Publish and run the migration (the table is never created automatically)
+php artisan vendor:publish --tag=LaravelVersioning-migrations
+php artisan migrate
+
+# 2. Enable it in config/versioning.php (or VERSIONING_STORAGE=database in .env)
+#    "storage" => "database"
+
+# 3. Import version.json into the DB (idempotent: replaces all rows)
+php artisan versioning:import
+```
+
+- `versioning:import` is meant for deploy hooks (run it after `migrate`). `--if-empty` imports only when the table has no rows.
+- In database mode, an empty table is filled from `version.json` on first access. If the table is not migrated yet, files are read instead, so pages keep working.
+- `/version` and `/version/{version}` are served from the DB (draft / scheduled publishing still apply).
+- The editor (`/versioning/editor`) and `versioning:make` always write to **files only**. Run `versioning:import` to reflect changes in the DB.
+- Change the table / connection with `database.table` / `database.connection` (`VERSIONING_DB_CONNECTION`).
+
 ## Markdown
 
 Markdown can be used in every field (`description`, `newFeatures`, ...). Each bullet supports inline syntax (bold, italic, `code`, links, images); `note` also supports block syntax such as paragraphs and lists.
