@@ -22,10 +22,26 @@ return [
     "api_middleware" => [
         "api",
     ],
+    // Reserved for a future editor API (not provided yet).
     "editor_api_middleware" => [
         "api",
         \ikepu_tp\LaravelVersioning\app\Http\Middleware\VersioningEditorMiddleware::class,
     ],
+
+    /**
+     * ----------------------------------------------------------------
+     * Read-only JSON API
+     * ----------------------------------------------------------------
+     * GET {api_prefix}                 list (newest first, ?per_page= & ?page=)
+     * GET {api_prefix}/latest          latest published version
+     * GET {api_prefix}/{version}       one version
+     * Keys listed in "except" are omitted from the responses.
+     * "api_cache_max_age": seconds for `Cache-Control: public, max-age` (null disables
+     * Cache-Control/ETag). For CORS, add the API path to `paths` in config/cors.php.
+     */
+    "api_enabled" => true,
+    "api_prefix" => "api/version",
+    "api_cache_max_age" => 60,
 
     /**
      * ----------------------------------------------------------------

@@ -211,6 +211,23 @@ Markdown can be used in every field (`description`, `newFeatures`, ...). Each bu
 - Existing plain-text data is displayed as before.
 - Set `markdown` to `false` in `config/versioning.php` to render everything as plain text (default `true`).
 
+## API
+
+A read-only JSON API returns release notes (drafts and not-yet-published versions are excluded).
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET | `/api/version` | List, newest first. `?per_page=` (default 15, max 100), `?page=` |
+| GET | `/api/version/latest` | Latest published version |
+| GET | `/api/version/{version}` | One version |
+
+- The list returns `data` / `links` / `meta`; detail and `latest` return `{ "data": { ... } }`. A missing version returns `404 {"message": "Not Found"}`.
+- Keys match `version.json`; `authors`, `url` and list items are always arrays. Keys in `except` are omitted.
+- Config: `api_enabled` (default `true`), `api_prefix` (default `api/version`), `api_middleware`, `api_cache_max_age`.
+- Caching: successful responses get `Cache-Control: public, max-age={api_cache_max_age}` (default 60s) and an `ETag`; a matching `If-None-Match` returns `304`. Set `api_cache_max_age` to `null` to disable.
+- CORS: to call the API from other sites, add `api/version/*` to `paths` in your app's `config/cors.php`.
+- The editor API (`editor_api_middleware`) is reserved for the future and not provided.
+
 ## Configuration
 
 Publish the config, views and language files to customize them.

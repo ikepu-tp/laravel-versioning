@@ -66,5 +66,8 @@ class LaravelVersioningServiceProvider extends ServiceProvider
     protected function defineRoutes()
     {
         $this->loadRoutesFrom(__DIR__ . "/routes/web.php");
+        if (config("versioning.api_enabled", true)) {
+            $this->loadRoutesFrom(__DIR__ . "/routes/api.php");
+        }
     }
 }
