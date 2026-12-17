@@ -27,7 +27,13 @@ serve: up ## 開発用アプリ起動 → http://localhost:8000/version
 	$(DC) exec app composer serve
 php82 php83 php84: ## PHPバージョン切替でシェル: make php82
 	PHP_VERSION=$(patsubst php8%,8.%,$@) $(DC) build && PHP_VERSION=$(patsubst php8%,8.%,$@) $(RUN) bash
-css: ## src/resources/css/versioning.css を再生成(Node必須)
-	npx --yes tailwindcss@3 -c tailwind.config.js -i build/tailwind.css -o src/resources/css/versioning.css --minify
+css: ## src/resources/css/versioning.css を再生成(Node無ければDockerで実行)
+	@if command -v npx >/dev/null 2>&1; then \
+		npx --yes tailwindcss@3 -c tailwind.config.js -i build/tailwind.css -o src/resources/css/versioning.css --minify; \
+	else \
+		echo "npx not found: building with Docker (node:22-alpine)"; \
+		docker run --rm -u $(UID):$(GID) -e HOME=/tmp -v "$(CURDIR)":/app -w /app node:22-alpine \
+			npx --yes tailwindcss@3 -c tailwind.config.js -i build/tailwind.css -o src/resources/css/versioning.css --minify; \
+	fi
 clean: ## コンテナ・ボリューム削除
 	$(DC) down -v
