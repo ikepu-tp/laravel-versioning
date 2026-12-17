@@ -8,8 +8,8 @@
 
   <title>{{ config('app.name', 'Laravel') }}</title>
 
-  <!-- Tailwind CSS (Play CDN). Publish the views to use your own build instead. -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  {{-- Precompiled Tailwind CSS served by the package (CSP friendly). Publish the views to use your own build. --}}
+  <link rel="stylesheet" href="{{ \ikepu_tp\LaravelVersioning\app\Http\Controllers\VersionController::stylesUrl() }}">
 </head>
 
 <body class="min-h-screen bg-slate-50 text-slate-800 antialiased">

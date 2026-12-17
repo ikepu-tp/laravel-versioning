@@ -30,6 +30,18 @@ class VersionFileService extends Service
     }
 
     /**
+     * `version.json` for the public pages: an empty list when the file does not exist yet
+     * (e.g. `versioning:install` was not run or the file is not deployed), instead of a 500 error.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    protected static function getVersionsForRead(): array
+    {
+        if (!file_exists(base_path("version.json"))) return [];
+        return self::getVersions();
+    }
+
+    /**
      * Find a release note by version.
      * Prefers `versions/{version}.json`, then falls back to the entry in `version.json`.
      *
@@ -40,7 +52,7 @@ class VersionFileService extends Service
         try {
             return self::getJson(base_path("versions/{$version}.json"));
         } catch (Exception $e) {
-            foreach (self::getVersions() as $ver) {
+            foreach (self::getVersionsForRead() as $ver) {
                 if (($ver["version"] ?? null) === $version) return $ver;
             }
         }
@@ -140,7 +152,7 @@ class VersionFileService extends Service
         if (ReleaseNoteStore::enabled() && ($notes = ReleaseNoteStore::all()) !== null) {
             return array_reverse($notes);
         }
-        return array_map(fn($entry) => self::resolveEntry($entry), self::getVersionsNewestFirst());
+        return array_map(fn($entry) => self::resolveEntry($entry), array_reverse(self::getVersionsForRead()));
     }
 
     /**
@@ -172,8 +184,9 @@ class VersionFileService extends Service
     {
         if (!file_exists($path)) throw new Exception("Could not find `{$path}`");
 
-        $file = file_get_contents($path);
-        return json_decode($file, true);
+        $json = json_decode(file_get_contents($path), true);
+        if (!is_array($json)) throw new Exception("`{$path}` is not valid JSON: " . json_last_error_msg());
+        return $json;
     }
 
     public static function saveJson(string $path, array $json): void
