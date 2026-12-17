@@ -56,3 +56,19 @@ Dev Containers ではコンテナ内で `composer serve` を実行すると、�
 | `composer test` | テスト実行 |
 
 VSCode では推奨拡張(`.vscode/extensions.json`)をインストールすると、`vendor/` の Laravel を Intelephense が認識します。
+
+### スタイルシートの再生成
+
+`/version` のスタイルは、コンパイル済みの `src/resources/css/versioning.css` を同梱して配信しています(CSP で CDN スクリプトがブロックされるため)。ビューの Tailwind クラスを変更したときだけ再生成してください。
+
+```bash
+# make がある場合 (Node が無ければ Docker で実行)
+make css
+
+# make が無い場合 (Node)
+npx --yes tailwindcss@3 -c tailwind.config.js -i build/tailwind.css -o src/resources/css/versioning.css --minify
+
+# make も Node も無い場合 (Docker)
+docker run --rm -v "$PWD":/app -w /app node:22-alpine \
+  npx --yes tailwindcss@3 -c tailwind.config.js -i build/tailwind.css -o src/resources/css/versioning.css --minify
+```
