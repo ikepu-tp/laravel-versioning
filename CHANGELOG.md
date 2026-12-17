@@ -2,6 +2,12 @@
 
 このプロジェクトの主な変更履歴です。形式は [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/) に準拠し、バージョニングは [Semantic Versioning](https://semver.org/lang/ja/) に従います。
 
+## [2.1.1] - 2026-12-17
+
+### Fixed
+- `version.json` が存在しないとき `/version` が500になる問題を修正(一覧は空、詳細は404)。不正なJSONは原因が分かる例外にした (#32)
+- 本番の Content-Security-Policy 下で Tailwind CDN がブロックされスタイルが当たらない問題を修正。コンパイル済みCSSを同梱し `/version/assets/versioning.css` から配信 (#32)
+
 ## [2.1.0] - 2026-12-16
 
 ### Added
