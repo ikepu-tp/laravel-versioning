@@ -69,8 +69,7 @@ return [
      * ----------------------------------------------------------------
      * Please set "version-list" or "version-with-detail".
      */
-    "list_view" => "version-list",
-    //"list_view"=>"version-with-detail",
+    "list_view" => env("VERSIONING_LIST_VIEW", "version-list"),
 
     /**
      * ----------------------------------------------------------------
@@ -80,7 +79,7 @@ return [
      * unsafe links such as "javascript:" are disabled).
      * Set false to show items as plain text.
      */
-    "markdown" => true,
+    "markdown" => env("VERSIONING_MARKDOWN", true),
 
     /**
      * ----------------------------------------------------------------
@@ -96,7 +95,7 @@ return [
     "storage" => env("VERSIONING_STORAGE", "file"),
     "database" => [
         "connection" => env("VERSIONING_DB_CONNECTION"), // null = default connection
-        "table" => "versioning_release_notes",
+        "table" => env("VERSIONING_DB_TABLE", "versioning_release_notes"),
     ],
 
     /**
@@ -104,5 +103,5 @@ return [
      * Prefix on Editor Pages
      * ----------------------------------------------------------------
      */
-    "editor_prefix" => "versioning",
+    "editor_prefix" => env("VERSIONING_EDITOR_PREFIX", "versioning")
 ];
