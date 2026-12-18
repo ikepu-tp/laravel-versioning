@@ -9,6 +9,7 @@
   <title>{{ config('app.name', 'Laravel') }}</title>
 
   {{-- Precompiled Tailwind CSS served by the package (CSP friendly). Publish the views to use your own build. --}}
+  @stack('head')
   <link rel="stylesheet" href="{{ \ikepu_tp\LaravelVersioning\app\Http\Controllers\VersionController::stylesUrl() }}">
 </head>
 

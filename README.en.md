@@ -250,6 +250,14 @@ A read-only JSON API returns release notes (drafts and not-yet-published version
 - CORS: to call the API from other sites, add `api/version/*` to `paths` in your app's `config/cors.php`.
 - The editor API (`editor_api_middleware`) is reserved for the future and not provided.
 
+## Atom feed
+
+Published release notes are served as an Atom feed (drafts and scheduled versions are excluded). The `/version` page also outputs `<link rel="alternate" type="application/atom+xml">` for feed readers.
+
+- URL: `GET /version/feed` (uses `web_middleware`, `Content-Type: application/atom+xml; charset=utf-8`)
+- Entries: title = version, link = `version.show`, updated = `releaseDate`, body = each item (Markdown rendered safely). Keys in `except` are omitted.
+- Config: `feed_enabled` (default `true`; `false` returns 404 and drops the `<link>`), `feed_limit` (default 20), `feed_title` / `feed_description` (`null` = default title), `feed_cache_max_age` (`Cache-Control` / `ETag`; `null` disables).
+
 ## Configuration
 
 Publish the config, views and language files to customize them.

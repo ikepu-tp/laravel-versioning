@@ -2,6 +2,11 @@
 
 このプロジェクトの主な変更履歴です。形式は [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/) に準拠し、バージョニングは [Semantic Versioning](https://semver.org/lang/ja/) に従います。
 
+## [2.2.0] - 2026-12-18
+
+### Added
+- Atom フィード `GET /version/feed` を追加。`feed_enabled` / `feed_limit` / `feed_title` / `feed_description` / `feed_cache_max_age` で設定可能。`/version` に購読用 `<link>` を出力 (#25)
+
 ## [2.1.1] - 2026-12-17
 
 ### Fixed

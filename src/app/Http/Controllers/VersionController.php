@@ -4,6 +4,7 @@ namespace ikepu_tp\LaravelVersioning\app\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller as BaseController;
+use ikepu_tp\LaravelVersioning\app\Services\FeedService;
 use ikepu_tp\LaravelVersioning\app\Services\VersionFileService;
 
 class VersionController extends BaseController
@@ -16,6 +17,15 @@ class VersionController extends BaseController
         return response()->view("LaravelVersioning::version", [
             "versions" => VersionFileService::getPublishedVersionsNewestFirst(),
             "type" => VersionFileService::listView(),
+        ]);
+    }
+
+    /** Atom feed of the published release notes. */
+    public function feed(Request $request)
+    {
+        if (!FeedService::enabled()) abort(404, "Not Found");
+        return response(FeedService::render(), 200, [
+            "Content-Type" => "application/atom+xml; charset=utf-8",
         ]);
     }
 

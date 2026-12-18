@@ -258,6 +258,14 @@ php artisan versioning:import
 - CORS: 他サイトから呼ぶ場合はアプリ側の `config/cors.php` の `paths` に `api/version/*` などを追加してください。
 - 編集用 API（`editor_api_middleware`）は将来用の予約で、今回は提供しません。
 
+## Atom フィード
+
+公開済みリリースノートを Atom フィードで配信します（下書き・予約公開前は含まれません）。`/version` ページの `<head>` には購読用の `<link rel="alternate" type="application/atom+xml">` も出力されます。
+
+- URL: `GET /version/feed`（`web_middleware` を使用、`Content-Type: application/atom+xml; charset=utf-8`）
+- エントリ: タイトル=バージョン、リンク=`version.show`、更新日=`releaseDate`、本文=各項目（Markdown を安全に変換）。`except` で指定した項目は含まれません。
+- 設定: `feed_enabled`（既定 `true`。`false` で 404 かつ `<link>` も出力しない）、`feed_limit`（既定20）、`feed_title` / `feed_description`（`null` で既定のタイトル）、`feed_cache_max_age`（`Cache-Control` / `ETag`。`null` で無効）。
+
 ## Configuration
 
 設定ファイル・ビュー・言語ファイルは publish してカスタマイズできます。
