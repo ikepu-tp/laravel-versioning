@@ -45,6 +45,21 @@ return [
 
     /**
      * ----------------------------------------------------------------
+     * Atom feed
+     * ----------------------------------------------------------------
+     * GET version/feed : newest published versions as an Atom feed.
+     * "feed_limit": max entries. "feed_title" / "feed_description": feed title / subtitle
+     * (null = default title). "feed_cache_max_age": seconds for Cache-Control/ETag (null disables).
+     * Keys listed in "except" are omitted from the entries.
+     */
+    "feed_enabled" => true,
+    "feed_limit" => 20,
+    "feed_title" => null,
+    "feed_description" => null,
+    "feed_cache_max_age" => 60,
+
+    /**
+     * ----------------------------------------------------------------
      * Except keys
      * ----------------------------------------------------------------
      */

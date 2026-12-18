@@ -12,12 +12,12 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class VersioningApiCacheMiddleware
 {
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next, string $configKey = "api_cache_max_age"): Response
     {
         $response = $next($request);
         if (!$request->isMethodCacheable() || $response->getStatusCode() !== 200) return $response;
 
-        $maxAge = config("versioning.api_cache_max_age", 60);
+        $maxAge = config("versioning.{$configKey}", 60);
         if ($maxAge === null) return $response;
 
         $response->setEtag(md5((string) $response->getContent()));
